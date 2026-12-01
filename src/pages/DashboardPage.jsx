@@ -38,7 +38,7 @@ export default function DashboardPage() {
               Ada 5 reservasi menunggu pembayaran hari ini.
             </p>
           </div>
-          <ArrowLinkButton className="mt-[1px]">Tinjau reservasi</ArrowLinkButton>
+          <ArrowLinkButton className="mt-[1px]">Tinjau Reservasi</ArrowLinkButton>
         </div>
       </section>
 
@@ -49,14 +49,14 @@ export default function DashboardPage() {
       </section>
 
       <section className="mt-7" aria-label="Akses cepat">
-        <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Akses cepat</h2>
+        <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Akses Cepat</h2>
         <p className="mt-[3px] text-[12px] font-normal leading-[18px] text-dashboard-muted">
           Kelola seluruh kebutuhan properti Anda.
         </p>
         <div className="mt-[17px] grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {QUICK_ACCESS.map((item) => (
-            <QuickAccessCard key={item.id} {...item} />
-          ))}
+{QUICK_ACCESS.map((item) => (
+          <QuickAccessCard key={item.id} {...item} to={item.id === 'tipe-kamar' ? '/tipe-kamar' : undefined} />
+        ))}
         </div>
       </section>
 

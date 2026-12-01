@@ -2,21 +2,17 @@
 
 Frontend pengelola untuk sistem reservasi hotel/homestay. Proyek ini **hanya frontend**. Aplikasi dibuka langsung di **Dashboard Pengelola** — tidak ada alur login.
 
-## Menjalankan
 
-```bash
-npm install
-cp .env.example .env
-npm run dev
-```
+## Fitur yang sudah selesai
 
-Build produksi: `npm run build`.
+- **Dashboard Pengelola**: statistik, akses cepat, tabel reservasi terbaru, dan ringkasan kamar. Akses cepat "Tipe Kamar" mengarah ke `/tipe-kamar`.
+- **Tipe Kamar (`/tipe-kamar`)**: CRUD tipe kamar (tambah, edit, hapus, detail) dengan data `localStorage` prefix `hw:` melalui `src/services/tipeKamarService.js`. Field: `tipeKamar`, `jumlahKamar`, `hargaPermalam`, `fasilitas`. UI mencakup modal form, tabel, toast, dan konfirmasi hapus.
 
 ## Dashboard Pengelola
 
 Mengikuti frame Figma `Dashboard Pengelola` (node `25:2`): sidebar 240px, bilah atas 80px, statistik, akses cepat, tabel reservasi terbaru, dan ringkasan kamar. Layout full-width responsif tanpa scaling. Angka dan empat baris reservasi memakai data statis dari `src/utils/constants.js` (TODO: wiring ke data layer `hw:`). Menu sidebar, CTA, dan tautan "Lihat semua" masih placeholder.
 
-Route `/` menampilkan Dashboard; `/login` dan rute tak dikenal dialihkan ke `/`.
+Route `/` menampilkan Dashboard; `/tipe-kamar` menampilkan Tipe Kamar; `/login` dan rute tak dikenal dialihkan ke `/`.
 
 ## Konvensi komponen
 

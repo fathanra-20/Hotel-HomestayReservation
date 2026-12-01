@@ -8,24 +8,24 @@ export default function ReservationTable({ rows }) {
     <section className="relative rounded-[24px] border border-dashboard-line bg-white">
       <div className="px-[23px] pt-[19px]">
         <h3 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">
-          Reservasi terbaru
+          Reservasi Terbaru
         </h3>
-        <p className="mt-[2px] text-[11px] font-normal leading-[16.5px] text-dashboard-muted">
+        <p className="mt-[2px] text-sm font-normal leading-[21px] text-dashboard-muted">
           Pemesanan masuk hari ini
         </p>
       </div>
 
       <ArrowLinkButton
         tone="soft"
-        className="absolute right-[22px] top-[22px] h-8 w-fit px-[14px] text-[11px] leading-[16.5px]"
+        className="absolute right-[22px] top-[22px] h-9 w-fit px-[14px] text-sm leading-[21px]"
       >
-        Lihat semua
+        Lihat Semua
       </ArrowLinkButton>
 
-      <div className="mx-[15px] mt-[18px]">
+      <div className="px-[23px] mt-[18px]">
         <div className="overflow-x-auto">
           <div className="min-w-[640px]">
-            <div className={`${GRID} h-[34px] rounded-[10px] bg-dashboard-soft text-[10px] font-semibold leading-[15px] text-dashboard-muted`}>
+            <div className={`${GRID} h-[36px] rounded-[10px] bg-dashboard-soft text-sm font-semibold leading-[21px] text-dashboard-muted`}>
               <span>ID Reservasi</span>
               <span>Pelanggan</span>
               <span>Kamar</span>
@@ -36,16 +36,16 @@ export default function ReservationTable({ rows }) {
             <div className="mt-[8px]">
               {rows.map((row, index) => (
                 <div key={row.id} className={`${GRID} relative h-[49px]`}>
-                  <span className="whitespace-nowrap text-[10px] font-semibold leading-[15px] text-dashboard-deep">
+                  <span className="whitespace-nowrap text-sm font-semibold leading-[21px] text-dashboard-deep">
                     {row.id}
                   </span>
-                  <span className="whitespace-nowrap text-[11px] font-semibold leading-[16.5px] text-dashboard-ink">
+                  <span className="whitespace-nowrap text-sm font-semibold leading-[21px] text-dashboard-ink">
                     {row.customer}
                   </span>
-                  <span className="whitespace-nowrap text-[10px] font-normal leading-[15px] text-dashboard-muted">
+                  <span className="whitespace-nowrap text-sm font-normal leading-[21px] text-dashboard-muted">
                     {row.room}
                   </span>
-                  <span className="whitespace-nowrap text-[10px] font-normal leading-[15px] text-dashboard-muted">
+                  <span className="whitespace-nowrap text-sm font-normal leading-[21px] text-dashboard-muted">
                     {row.checkIn}
                   </span>
                   <span>
@@ -60,7 +60,7 @@ export default function ReservationTable({ rows }) {
           </div>
         </div>
 
-        <p className="mt-[10px] mb-[18px] pl-[8px] text-[10px] font-normal leading-[15px] text-dashboard-muted">
+        <p className="mt-[10px] mb-[18px] pl-[8px] text-sm font-normal leading-[21px] text-dashboard-muted">
           Menampilkan {rows.length} dari 12 reservasi hari ini
         </p>
       </div>

@@ -19,21 +19,21 @@ export const DASHBOARD_NAV = [
 export const DASHBOARD_STATS = [
   {
     id: 'reservasi',
-    label: 'Reservasi hari ini',
+    label: 'Reservasi Hari Ini',
     value: '12',
     hint: '3 tamu check-in hari ini',
     align: 'center',
   },
   {
     id: 'kamar',
-    label: 'Kamar tersedia',
+    label: 'Kamar Tersedia',
     value: '18 / 40',
     hint: '20 terisi · 2 perawatan',
     align: 'center',
   },
   {
     id: 'menunggu',
-    label: 'Menunggu pembayaran',
+    label: 'Menunggu Pembayaran',
     value: '5',
     hint: 'Perlu dipantau',
     hintTone: 'warning',
@@ -41,21 +41,21 @@ export const DASHBOARD_STATS = [
   },
   {
     id: 'pembayaran',
-    label: 'Pembayaran hari ini',
+    label: 'Pembayaran Hari Ini',
     value: 'Rp 8.450.000',
-    hint: 'Data simulasi · 7 transaksi',
+    hint: '',
     align: 'center',
     valueClassName: 'text-[clamp(18px,4vw,25px)] leading-[1.25]',
   },
 ]
 
 export const QUICK_ACCESS = [
-  { id: 'tipe-kamar', title: 'Tipe kamar', description: 'Kategori & tarif', icon: 'layers', align: 'center' },
-  { id: 'kamar', title: 'Kamar', description: 'Unit & status kamar', icon: 'bed', align: 'center' },
-  { id: 'fasilitas', title: 'Fasilitas', description: 'Layanan properti', icon: 'facility', align: 'center' },
-  { id: 'reservasi', title: 'Reservasi', description: 'Cari & ubah status', icon: 'calendar', align: 'center' },
-  { id: 'pembayaran', title: 'Pembayaran', description: 'Lihat data simulasi', icon: 'wallet', align: 'center' },
-  { id: 'ketersediaan', title: 'Ketersediaan', description: 'Kalender kamar', icon: 'calendar', align: 'center' },
+  { id: 'tipe-kamar', title: 'Tipe Kamar', description: 'Kategori & Tarif', icon: 'layers', align: 'center' },
+  { id: 'kamar', title: 'Kamar', description: 'Unit & Status Kamar', icon: 'bed', align: 'center' },
+  { id: 'fasilitas', title: 'Fasilitas', description: 'Layanan Properti', icon: 'facility', align: 'center' },
+  { id: 'reservasi', title: 'Reservasi', description: 'Cari & Ubah Status', icon: 'calendar', align: 'center' },
+  { id: 'pembayaran', title: 'Pembayaran', description: 'Lihat Data Simulasi', icon: 'wallet', align: 'center' },
+  { id: 'ketersediaan', title: 'Ketersediaan', description: 'Kalender Kamar', icon: 'calendar', align: 'center' },
 ]
 
 export const RECENT_RESERVATIONS = [
@@ -69,8 +69,8 @@ export const ROOM_SUMMARY = {
   occupancy: '50%',
   caption: '20 dari 40 kamar terisi',
   segments: [
-    { id: 'terisi', label: 'Terisi', count: '20 kamar', tone: 'brand', flex: 50 },
-    { id: 'tersedia', label: 'Tersedia', count: '18 kamar', tone: 'available', flex: 45 },
-    { id: 'perawatan', label: 'Dalam perawatan', count: '2 kamar', tone: 'warning', flex: 5 },
+    { id: 'terisi', label: 'Terisi', count: '20 Kamar', tone: 'brand', flex: 50 },
+    { id: 'tersedia', label: 'Tersedia', count: '18 Kamar', tone: 'available', flex: 45 },
+    { id: 'perawatan', label: 'Dalam Perawatan', count: '2 Kamar', tone: 'warning', flex: 5 },
   ],
 }
