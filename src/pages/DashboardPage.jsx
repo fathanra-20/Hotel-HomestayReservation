@@ -55,7 +55,11 @@ export default function DashboardPage() {
         </p>
         <div className="mt-[17px] grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
 {QUICK_ACCESS.map((item) => (
-          <QuickAccessCard key={item.id} {...item} to={item.id === 'tipe-kamar' ? '/tipe-kamar' : undefined} />
+          <QuickAccessCard
+            key={item.id}
+            {...item}
+            to={item.id === 'tipe-kamar' ? '/tipe-kamar' : item.id === 'kamar' ? '/kamar' : undefined}
+          />
         ))}
         </div>
       </section>
