@@ -27,7 +27,7 @@ export default function KamarTable({ rows, loading, onEdit, onDelete, onDetail }
                   <th className="w-[18%] bg-dashboard-soft px-[8px] py-[10px] text-left">Tipe</th>
                   <th className="w-[22%] bg-dashboard-soft px-[8px] py-[10px] text-left">Harga / Malam</th>
                   <th className="w-[17%] bg-dashboard-soft px-[8px] py-[10px] text-left">Status</th>
-                  <th className="w-[18%] rounded-r-[10px] bg-dashboard-soft px-[8px] py-[10px] text-left">Aksi</th>
+                  <th className="w-[18%] rounded-r-[10px] bg-dashboard-soft px-[8px] py-[10px] text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody className="mt-[8px] text-sm leading-[16.5px]">
@@ -39,7 +39,7 @@ export default function KamarTable({ rows, loading, onEdit, onDelete, onDetail }
                     <td className="px-[8px] py-[8px]"><Skeleton className="h-4 w-24" /></td>
                     <td className="px-[8px] py-[8px]"><Skeleton className="h-6 w-20 rounded-full" /></td>
                     <td className="px-[8px] py-[8px]">
-                      <div className="flex gap-2">
+                      <div className="flex justify-center gap-2">
                         <Skeleton className="h-8 w-14 rounded-full" />
                         <Skeleton className="h-8 w-16 rounded-full" />
                       </div>
@@ -90,7 +90,7 @@ export default function KamarTable({ rows, loading, onEdit, onDelete, onDetail }
                 <th className="w-[18%] bg-dashboard-soft px-[8px] py-[10px] text-left">Tipe</th>
                 <th className="w-[22%] bg-dashboard-soft px-[8px] py-[10px] text-left">Harga / Malam</th>
                 <th className="w-[17%] bg-dashboard-soft px-[8px] py-[10px] text-left">Status</th>
-                <th className="w-[18%] rounded-r-[10px] bg-dashboard-soft px-[8px] py-[10px] text-left">Aksi</th>
+                <th className="w-[18%] rounded-r-[10px] bg-dashboard-soft px-[8px] py-[10px] text-center">Aksi</th>
               </tr>
             </thead>
             <tbody className="text-sm leading-[16.5px]">
@@ -122,7 +122,7 @@ export default function KamarTable({ rows, loading, onEdit, onDelete, onDetail }
                     </Badge>
                   </td>
                   <td className="px-[8px] py-[10px]">
-                    <div className="flex gap-2">
+                    <div className="flex justify-center gap-2">
                       <button type="button" onClick={() => onEdit(row)} className="h-8 rounded-full bg-dashboard-soft px-[12px] text-sm font-bold leading-[16.5px] text-dashboard-deep transition hover:bg-dashboard-line">
                         Edit
                       </button>

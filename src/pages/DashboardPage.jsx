@@ -58,7 +58,15 @@ export default function DashboardPage() {
           <QuickAccessCard
             key={item.id}
             {...item}
-            to={item.id === 'tipe-kamar' ? '/tipe-kamar' : item.id === 'kamar' ? '/kamar' : undefined}
+            to={
+              item.id === 'tipe-kamar'
+                ? '/tipe-kamar'
+                : item.id === 'kamar'
+                  ? '/kamar'
+                  : item.id === 'fasilitas'
+                    ? '/fasilitas'
+                    : undefined
+            }
           />
         ))}
         </div>

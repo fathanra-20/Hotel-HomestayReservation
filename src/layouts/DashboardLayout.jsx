@@ -17,6 +17,7 @@ const NAV_ROUTES = {
   dashboard: '/',
   'tipe-kamar': '/tipe-kamar',
   kamar: '/kamar',
+  fasilitas: '/fasilitas',
 }
 
 const NAV_ICONS = {

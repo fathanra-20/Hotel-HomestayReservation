@@ -103,3 +103,46 @@ export function deleteTipeKamar(id) {
   writeData(next)
   return next
 }
+
+export function renameFasilitasInTipeKamar(oldName, newName) {
+  const data = readData()
+  const next = data.map((item) =>
+    item.fasilitas.includes(oldName)
+      ? {
+          ...item,
+          fasilitas: item.fasilitas.map((facility) => (facility === oldName ? newName : facility)),
+        }
+      : item,
+  )
+  writeData(next)
+  return next
+}
+
+export function removeFasilitasFromTipeKamar(name) {
+  const data = readData()
+  const next = data.map((item) =>
+    item.fasilitas.includes(name)
+      ? { ...item, fasilitas: item.fasilitas.filter((facility) => facility !== name) }
+      : item,
+  )
+  writeData(next)
+  return next
+}
+
+export function setFasilitasUsage(name, tipeKamarIds) {
+  const selectedIds = new Set(tipeKamarIds)
+  const data = readData()
+  const next = data.map((item) => {
+    const shouldUse = selectedIds.has(item.id)
+    const usesFacility = item.fasilitas.includes(name)
+    if (shouldUse && !usesFacility) {
+      return { ...item, fasilitas: [...item.fasilitas, name] }
+    }
+    if (!shouldUse && usesFacility) {
+      return { ...item, fasilitas: item.fasilitas.filter((facility) => facility !== name) }
+    }
+    return item
+  })
+  writeData(next)
+  return next
+}

@@ -23,7 +23,7 @@ export default function TipeKamarTable({ rows, onEdit, onDelete, onDetail }) {
             <span>Jumlah Kamar</span>
             <span>Harga Permalam</span>
             <span>Fasilitas</span>
-            <span>Aksi</span>
+            <span className="text-center">Aksi</span>
           </div>
 
           <div className="mt-[8px]">
@@ -54,7 +54,7 @@ export default function TipeKamarTable({ rows, onEdit, onDelete, onDetail }) {
                       <span className="text-dashboard-muted">-</span>
                     )}
                   </span>
-                  <span className="flex gap-2">
+                  <span className="flex justify-center gap-2">
                     <button
                       type="button"
                       onClick={() => onEdit(row)}

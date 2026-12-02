@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FASILITAS_OPTIONS, TIPE_KAMAR_OPTIONS } from '../../services/tipeKamarService'
+import { listFasilitas } from '../../services/fasilitasService'
 
 const EMPTY_FORM = {
   tipeKamar: '',
@@ -42,6 +42,8 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
   }, [open, initial])
 
   if (!open) return null
+
+  const fasilitasOptions = listFasilitas().map((item) => item.name)
 
   function update(field, value) {
     setValues((current) => ({ ...current, [field]: value }))
@@ -136,7 +138,7 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
           <fieldset className="mt-4 grid gap-2">
             <legend className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Fasilitas</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {FASILITAS_OPTIONS.map((facility) => {
+              {fasilitasOptions.map((facility) => {
                 const checked = values.fasilitas.includes(facility)
                 return (
                   <label
