@@ -11,6 +11,13 @@ import {
   ROOM_SUMMARY,
 } from '../utils/constants'
 
+const QUICK_ACCESS_ROUTES = {
+  'tipe-kamar': '/tipe-kamar',
+  kamar: '/kamar',
+  fasilitas: '/fasilitas',
+  reservasi: '/admin/reservasi',
+}
+
 export default function DashboardPage() {
   return (
     <DashboardLayout>
@@ -38,7 +45,7 @@ export default function DashboardPage() {
               Ada 5 reservasi menunggu pembayaran hari ini.
             </p>
           </div>
-          <ArrowLinkButton className="mt-[1px]">Tinjau Reservasi</ArrowLinkButton>
+          <ArrowLinkButton to="/admin/reservasi?status=pending" className="mt-[1px]">Tinjau Reservasi</ArrowLinkButton>
         </div>
       </section>
 
@@ -58,22 +65,14 @@ export default function DashboardPage() {
           <QuickAccessCard
             key={item.id}
             {...item}
-            to={
-              item.id === 'tipe-kamar'
-                ? '/tipe-kamar'
-                : item.id === 'kamar'
-                  ? '/kamar'
-                  : item.id === 'fasilitas'
-                    ? '/fasilitas'
-                    : undefined
-            }
+            to={QUICK_ACCESS_ROUTES[item.id]}
           />
         ))}
         </div>
       </section>
 
       <section className="mt-7 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" aria-label="Ringkasan operasional">
-        <ReservationTable rows={RECENT_RESERVATIONS} />
+        <ReservationTable rows={RECENT_RESERVATIONS} to="/admin/reservasi" />
         <RoomSummaryCard summary={ROOM_SUMMARY} />
       </section>
     </DashboardLayout>

@@ -38,6 +38,7 @@ export const DASHBOARD_STATS = [
     hint: 'Perlu dipantau',
     hintTone: 'warning',
     align: 'center',
+    to: '/admin/reservasi?status=pending',
   },
   {
     id: 'pembayaran',

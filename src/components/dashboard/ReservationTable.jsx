@@ -3,7 +3,7 @@ import StatusBadge from './StatusBadge'
 
 const GRID = 'grid grid-cols-[minmax(96px,1.1fr)_minmax(120px,1.3fr)_minmax(84px,.9fr)_minmax(104px,1fr)_minmax(132px,1.2fr)] items-center pl-[8px]'
 
-export default function ReservationTable({ rows }) {
+export default function ReservationTable({ rows, to }) {
   return (
     <section className="relative rounded-[24px] border border-dashboard-line bg-white">
       <div className="px-[23px] pt-[19px]">
@@ -16,6 +16,7 @@ export default function ReservationTable({ rows }) {
       </div>
 
       <ArrowLinkButton
+        to={to}
         tone="soft"
         className="absolute right-[22px] top-[22px] h-9 w-fit px-[14px] text-sm leading-[21px]"
       >

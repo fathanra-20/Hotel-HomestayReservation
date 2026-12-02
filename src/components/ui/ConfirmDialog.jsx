@@ -1,5 +1,9 @@
-export default function ConfirmDialog({ open, title, message, confirmLabel = 'Hapus', cancelLabel = 'Batal', onConfirm, onCancel }) {
+export default function ConfirmDialog({ open, title, message, confirmLabel = 'Hapus', cancelLabel = 'Batal', tone = 'danger', onConfirm, onCancel }) {
   if (!open) return null
+
+  const confirmClass = tone === 'primary'
+    ? 'bg-brand text-white hover:bg-brand-hover'
+    : 'bg-[#B91C1C] text-white hover:bg-[#991B1B]'
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-dashboard-ink/40 px-4">
@@ -17,7 +21,7 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'Ha
           <button
             type="button"
             onClick={onConfirm}
-            className="h-10 rounded-full bg-[#B91C1C] px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-[#991B1B]"
+            className={`h-10 rounded-full px-[18px] text-[12px] font-bold leading-[18px] transition ${confirmClass}`}
           >
             {confirmLabel}
           </button>
