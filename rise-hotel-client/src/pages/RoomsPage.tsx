@@ -12,9 +12,30 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { RoomCard } from '../components/RoomCard';
 import { Button } from '../components/Button';
+import { RiseSelect } from '../components/RiseSelect';
 import { ROOM_TYPES, FACILITIES } from '../data/rooms';
 
 type SortOption = 'rating_desc' | 'price_asc' | 'price_desc';
+
+const CATEGORY_FILTER_OPTIONS = [
+  { value: 'all', label: 'Semua Kategori & View' },
+  { value: 'Private Villa', label: 'Private Villa' },
+  { value: 'Oceanfront Suite', label: 'Oceanfront Suite' },
+  { value: 'Royal Penthouse', label: 'Royal Penthouse' },
+  { value: 'Deluxe Suite', label: 'Deluxe Suite' },
+];
+
+const BED_FILTER_OPTIONS = [
+  { value: 'all', label: 'Semua Tipe Ranjang' },
+  { value: 'King', label: 'King Bed' },
+  { value: 'Twin', label: 'Twin / King' },
+];
+
+const SORT_OPTIONS = [
+  { value: 'rating_desc', label: 'Rating tertinggi (4.9+)' },
+  { value: 'price_asc', label: 'Harga terendah' },
+  { value: 'price_desc', label: 'Harga tertinggi' },
+];
 
 export const RoomsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -127,31 +148,21 @@ export const RoomsPage: React.FC = () => {
             </div>
 
             {/* Kategori */}
-            <div className="lg:col-span-2">
-              <select
+            <div className="lg:col-span-2 px-3 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6]">
+              <RiseSelect
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6] text-xs sm:text-sm text-[#4A2E1B] focus:outline-none focus:border-[#9B6B43] cursor-pointer"
-              >
-                <option value="all">Semua Kategori &amp; View</option>
-                <option value="Private Villa">Private Villa</option>
-                <option value="Oceanfront Suite">Oceanfront Suite</option>
-                <option value="Royal Penthouse">Royal Penthouse</option>
-                <option value="Deluxe Suite">Deluxe Suite</option>
-              </select>
+                onChange={setCategory}
+                options={CATEGORY_FILTER_OPTIONS}
+              />
             </div>
 
             {/* Tipe Ranjang */}
-            <div className="lg:col-span-2">
-              <select
+            <div className="lg:col-span-2 px-3 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6]">
+              <RiseSelect
                 value={bedFilter}
-                onChange={(e) => setBedFilter(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6] text-xs sm:text-sm text-[#4A2E1B] focus:outline-none focus:border-[#9B6B43] cursor-pointer"
-              >
-                <option value="all">Semua Tipe Ranjang</option>
-                <option value="King">King Bed</option>
-                <option value="Twin">Twin / King</option>
-              </select>
+                onChange={setBedFilter}
+                options={BED_FILTER_OPTIONS}
+              />
             </div>
 
             {/* Price Range */}
@@ -188,16 +199,12 @@ export const RoomsPage: React.FC = () => {
             </div>
 
             {/* Sort */}
-            <div className="lg:col-span-2">
-              <select
+            <div className="lg:col-span-2 px-3 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6]">
+              <RiseSelect
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6] text-xs sm:text-sm text-[#4A2E1B] focus:outline-none focus:border-[#9B6B43] cursor-pointer"
-              >
-                <option value="rating_desc">Rating tertinggi (4.9+)</option>
-                <option value="price_asc">Harga terendah</option>
-                <option value="price_desc">Harga tertinggi</option>
-              </select>
+                onChange={(val) => setSortBy(val as SortOption)}
+                options={SORT_OPTIONS}
+              />
             </div>
           </div>
 

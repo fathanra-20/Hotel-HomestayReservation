@@ -52,7 +52,7 @@ export const HomePage: React.FC = () => {
           <img
             src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=80"
             alt="Rise Hotel Sanctuary"
-            className="w-full h-full object-cover opacity-75"
+            className="absolute inset-0 w-full h-full object-cover opacity-75"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#2A190E]/90 via-[#2A190E]/60 to-transparent" />
 

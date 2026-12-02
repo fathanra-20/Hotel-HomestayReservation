@@ -43,14 +43,14 @@ export const Navbar: React.FC<NavbarProps> = ({ minimal = false }) => {
                 Pilihan Kamar
               </Link>
               <Link
-                to="/rooms#fasilitas"
+                to="/bookings"
                 className={`py-1 transition-colors border-b-2 ${
                   isBookingsActive
                     ? 'text-[#4A2E1B] border-[#4A2E1B] font-semibold'
                     : 'text-[#7A5E4B] border-transparent hover:text-[#4A2E1B]'
                 }`}
               >
-                Koleksi Suite
+                Riwayat Pemesanan
               </Link>
             </nav>
 
@@ -141,6 +141,13 @@ export const Navbar: React.FC<NavbarProps> = ({ minimal = false }) => {
             className="block text-sm font-medium text-[#4A2E1B] py-1.5"
           >
             Pilihan Kamar
+          </Link>
+          <Link
+            to="/bookings"
+            onClick={() => setMenuOpen(false)}
+            className="block text-sm font-medium text-[#4A2E1B] py-1.5"
+          >
+            Riwayat Pemesanan
           </Link>
           {user ? (
             <div className="pt-2 border-t border-[#EAE2D6] flex items-center justify-between">

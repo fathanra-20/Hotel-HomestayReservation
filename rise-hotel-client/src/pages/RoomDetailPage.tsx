@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ChevronRight,
   Share2,
@@ -29,8 +29,10 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { RoomCard } from '../components/RoomCard';
+import { RiseDatePicker } from '../components/RiseDatePicker';
+import { RiseSelect } from '../components/RiseSelect';
 import { ROOM_TYPES } from '../data/rooms';
-import { formatRupiah, calculateNights, calculateTaxAndService, formatShortDate } from '../utils/format';
+import { formatRupiah, calculateNights, calculateTaxAndService } from '../utils/format';
 
 const iconMap: Record<string, React.FC<{ className?: string }>> = {
   Waves,
@@ -44,6 +46,7 @@ const iconMap: Record<string, React.FC<{ className?: string }>> = {
 
 export const RoomDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const room = useMemo(
     () => ROOM_TYPES.find((r) => String(r.room_type_id) === id) || ROOM_TYPES[0],
     [id],
@@ -58,7 +61,6 @@ export const RoomDetailPage: React.FC = () => {
   const [saved, setSaved] = useState(false);
   const [sharedToast, setSharedToast] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
 
   const nights = calculateNights(checkIn, checkOut);
   const subtotal = room.price * nights;
@@ -67,6 +69,17 @@ export const RoomDetailPage: React.FC = () => {
 
   const selectedUnit =
     room.rooms.find((u) => u.room_id === selectedRoomUnitId) || room.rooms[0];
+
+  const handleContinueBooking = () => {
+    const params = new URLSearchParams({
+      roomTypeId: String(room.room_type_id),
+      roomId: String(selectedUnit?.room_id || room.rooms[0]?.room_id || 101),
+      checkIn,
+      checkOut,
+      guests: String(guests),
+    });
+    navigate(`/checkout?${params.toString()}`);
+  };
 
   const similarRooms = ROOM_TYPES.filter((r) => r.room_type_id !== room.room_type_id).slice(0, 2);
 
@@ -463,48 +476,45 @@ export const RoomDetailPage: React.FC = () => {
               {/* Date Pickers */}
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="p-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6]">
-                  <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-[#9B6B43]">
+                  <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-[#9B6B43] mb-1">
                     <Calendar className="w-3 h-3 text-[#C5A059]" /> Check-In
                   </label>
-                  <input
-                    type="date"
+                  <RiseDatePicker
                     value={checkIn}
-                    onChange={(e) => setCheckIn(e.target.value)}
-                    className="w-full mt-1 text-xs font-semibold text-[#4A2E1B] bg-transparent focus:outline-none"
+                    onChange={(next) => {
+                      setCheckIn(next);
+                      if (checkOut <= next) {
+                        const d = new Date(next);
+                        d.setDate(d.getDate() + 1);
+                        setCheckOut(d.toISOString().split('T')[0]);
+                      }
+                    }}
                   />
                 </div>
                 <div className="p-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6]">
-                  <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-[#9B6B43]">
+                  <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-[#9B6B43] mb-1">
                     <Calendar className="w-3 h-3 text-[#C5A059]" /> Check-Out
                   </label>
-                  <input
-                    type="date"
-                    value={checkOut}
-                    min={checkIn}
-                    onChange={(e) => setCheckOut(e.target.value)}
-                    className="w-full mt-1 text-xs font-semibold text-[#4A2E1B] bg-transparent focus:outline-none"
-                  />
+                  <RiseDatePicker value={checkOut} minDate={checkIn} onChange={setCheckOut} align="right" />
                 </div>
               </div>
 
               {/* Duration & Guest Summary */}
               <div className="grid grid-cols-2 gap-2.5">
-                <div className="px-3 py-2 rounded-xl bg-[#F7F3EC] border border-[#EAE2D6] text-xs font-medium text-[#4A2E1B]">
-                  Durasi: <strong>{nights} Malam</strong>
+                <div className="px-3 py-2.5 rounded-xl bg-[#F7F3EC] border border-[#EAE2D6] text-xs font-medium text-[#4A2E1B] flex items-center">
+                  Durasi: <strong className="ml-1">{nights} Malam</strong>
                 </div>
-                <div className="px-3 py-2 rounded-xl bg-[#F7F3EC] border border-[#EAE2D6] flex items-center justify-between text-xs font-medium text-[#4A2E1B]">
-                  <span>Tamu:</span>
-                  <select
-                    value={guests}
-                    onChange={(e) => setGuests(Number(e.target.value))}
-                    className="bg-transparent font-bold focus:outline-none cursor-pointer"
-                  >
-                    {Array.from({ length: room.capacity }, (_, i) => i + 1).map((n) => (
-                      <option key={n} value={n}>
-                        {n} Dewasa
-                      </option>
-                    ))}
-                  </select>
+                <div className="px-3 py-2 rounded-xl bg-[#F7F3EC] border border-[#EAE2D6] flex items-center justify-between gap-2 text-xs font-medium text-[#4A2E1B]">
+                  <span className="shrink-0">Tamu:</span>
+                  <RiseSelect
+                    value={String(guests)}
+                    onChange={(v) => setGuests(Number(v))}
+                    options={Array.from({ length: room.capacity }, (_, i) => ({
+                      value: String(i + 1),
+                      label: `${i + 1} Dewasa`,
+                    }))}
+                    className="flex-1"
+                  />
                 </div>
               </div>
 
@@ -541,7 +551,7 @@ export const RoomDetailPage: React.FC = () => {
                 variant="primary"
                 size="lg"
                 fullWidth
-                onClick={() => setBookingModalOpen(true)}
+                onClick={handleContinueBooking}
               >
                 Lanjutkan Pemesanan
                 <ArrowRight className="w-4 h-4" />
@@ -605,60 +615,6 @@ export const RoomDetailPage: React.FC = () => {
               <p className="px-3.5 py-2.5 text-xs font-medium text-[#4A2E1B]">{photo.caption}</p>
             </div>
           ))}
-        </div>
-      </Modal>
-
-      {/* Reservation Preview Modal (aligned with RESERVATIONS ERD) */}
-      <Modal
-        isOpen={bookingModalOpen}
-        onClose={() => setBookingModalOpen(false)}
-        title="Ringkasan Reservasi Kamar"
-        maxWidthClass="max-w-lg"
-      >
-        <div className="space-y-4 text-xs sm:text-sm">
-          <div className="p-4 rounded-xl bg-[#F7F3EC] border border-[#EAE2D6] space-y-2">
-            <p className="font-serif text-lg font-semibold text-[#4A2E1B]">{room.name}</p>
-            <p className="text-xs text-[#7A5E4B]">
-              Unit Kamar: <strong>{selectedUnit?.room_number}</strong> ({selectedUnit?.name})
-            </p>
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#EAE2D6] text-xs">
-              <div>
-                <span className="text-[#9B6B43] block">Check-In</span>
-                <strong className="text-[#4A2E1B]">{formatShortDate(checkIn)}</strong>
-              </div>
-              <div>
-                <span className="text-[#9B6B43] block">Check-Out</span>
-                <strong className="text-[#4A2E1B]">{formatShortDate(checkOut)}</strong>
-              </div>
-              <div>
-                <span className="text-[#9B6B43] block">Total Malam</span>
-                <strong className="text-[#4A2E1B]">{nights} Malam</strong>
-              </div>
-              <div>
-                <span className="text-[#9B6B43] block">Jumlah Tamu</span>
-                <strong className="text-[#4A2E1B]">{guests} Tamu</strong>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between px-1">
-            <span className="text-[#7A5E4B]">Total Estimasi (termasuk pajak 11%)</span>
-            <span className="font-serif text-xl font-bold text-[#4A2E1B]">
-              {formatRupiah(totalPayment)}
-            </span>
-          </div>
-
-          <p className="text-[11px] text-[#9B6B43] leading-relaxed">
-            Halaman Checkout &amp; Riwayat Pemesanan akan diintegrasikan pada tahap berikutnya.
-            Detail reservasi di atas sudah siap dipetakan ke tabel <code>RESERVATIONS</code> &amp;{' '}
-            <code>PAYMENTS</code>.
-          </p>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" size="sm" onClick={() => setBookingModalOpen(false)}>
-              Tutup
-            </Button>
-          </div>
         </div>
       </Modal>
     </div>

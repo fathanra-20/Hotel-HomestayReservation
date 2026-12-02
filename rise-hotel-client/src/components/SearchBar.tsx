@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, BedDouble, Users, Search } from 'lucide-react';
 import { Button } from './Button';
+import { RiseSelect } from './RiseSelect';
+import { RiseDatePicker } from './RiseDatePicker';
 
 interface SearchBarProps {
   initialCheckIn?: string;
@@ -9,6 +11,21 @@ interface SearchBarProps {
   initialCategory?: string;
   initialGuests?: number;
 }
+
+const CATEGORY_OPTIONS = [
+  { value: 'all', label: 'Semua Tipe' },
+  { value: 'Private Villa', label: 'Private Villa' },
+  { value: 'Oceanfront Suite', label: 'Oceanfront Suite' },
+  { value: 'Royal Penthouse', label: 'Royal Penthouse' },
+  { value: 'Deluxe Suite', label: 'Deluxe Suite' },
+];
+
+const GUEST_OPTIONS = [
+  { value: '1', label: '1 Tamu' },
+  { value: '2', label: '2 Tamu' },
+  { value: '3', label: '3 Tamu' },
+  { value: '4', label: '4 Tamu' },
+];
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   initialCheckIn = '2026-12-14',
@@ -21,6 +38,15 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [category, setCategory] = useState(initialCategory);
   const [guests, setGuests] = useState(initialGuests);
+
+  const handleCheckInChange = (nextCheckIn: string) => {
+    setCheckIn(nextCheckIn);
+    if (checkOut <= nextCheckIn) {
+      const d = new Date(nextCheckIn);
+      d.setDate(d.getDate() + 1);
+      setCheckOut(d.toISOString().split('T')[0]);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,74 +65,54 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       className="bg-white border border-[#EAE2D6] rounded-2xl shadow-xl p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center"
     >
       {/* Check-in */}
-      <div className="md:col-span-3 px-3 py-2 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6]">
-        <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#9B6B43]">
+      <div className="md:col-span-3 px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6] hover:border-[#9B6B43]/60 transition-colors">
+        <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#9B6B43] mb-1">
           <Calendar className="w-3 h-3 text-[#C5A059]" />
           Check-In
         </label>
-        <input
-          type="date"
-          value={checkIn}
-          onChange={(e) => setCheckIn(e.target.value)}
-          className="w-full mt-1 text-xs sm:text-sm font-medium text-[#4A2E1B] bg-transparent focus:outline-none"
-        />
+        <RiseDatePicker value={checkIn} onChange={handleCheckInChange} />
       </div>
 
       {/* Check-out */}
-      <div className="md:col-span-3 px-3 py-2 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6]">
-        <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#9B6B43]">
+      <div className="md:col-span-3 px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6] hover:border-[#9B6B43]/60 transition-colors">
+        <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#9B6B43] mb-1">
           <Calendar className="w-3 h-3 text-[#C5A059]" />
           Check-Out
         </label>
-        <input
-          type="date"
-          value={checkOut}
-          min={checkIn}
-          onChange={(e) => setCheckOut(e.target.value)}
-          className="w-full mt-1 text-xs sm:text-sm font-medium text-[#4A2E1B] bg-transparent focus:outline-none"
-        />
+        <RiseDatePicker value={checkOut} minDate={checkIn} onChange={setCheckOut} />
       </div>
 
       {/* Kategori Kamar */}
-      <div className="md:col-span-2 px-3 py-2 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6]">
-        <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#9B6B43]">
+      <div className="md:col-span-2 px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6] hover:border-[#9B6B43]/60 transition-colors">
+        <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#9B6B43] mb-1">
           <BedDouble className="w-3 h-3 text-[#C5A059]" />
           Kategori
         </label>
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="w-full mt-1 text-xs sm:text-sm font-medium text-[#4A2E1B] bg-transparent focus:outline-none cursor-pointer"
-        >
-          <option value="all">Semua Tipe</option>
-          <option value="Private Villa">Private Villa</option>
-          <option value="Oceanfront Suite">Oceanfront Suite</option>
-          <option value="Royal Penthouse">Royal Penthouse</option>
-          <option value="Deluxe Suite">Deluxe Suite</option>
-        </select>
+        <RiseSelect value={category} onChange={setCategory} options={CATEGORY_OPTIONS} />
       </div>
 
       {/* Jumlah Tamu */}
-      <div className="md:col-span-2 px-3 py-2 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6]">
-        <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#9B6B43]">
+      <div className="md:col-span-2 px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6] hover:border-[#9B6B43]/60 transition-colors">
+        <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#9B6B43] mb-1">
           <Users className="w-3 h-3 text-[#C5A059]" />
           Tamu
         </label>
-        <select
-          value={guests}
-          onChange={(e) => setGuests(Number(e.target.value))}
-          className="w-full mt-1 text-xs sm:text-sm font-medium text-[#4A2E1B] bg-transparent focus:outline-none cursor-pointer"
-        >
-          <option value={1}>1 Tamu</option>
-          <option value={2}>2 Tamu</option>
-          <option value={3}>3 Tamu</option>
-          <option value={4}>4 Tamu</option>
-        </select>
+        <RiseSelect
+          value={String(guests)}
+          onChange={(val) => setGuests(Number(val))}
+          options={GUEST_OPTIONS}
+        />
       </div>
 
       {/* Submit */}
       <div className="md:col-span-2">
-        <Button type="submit" variant="primary" size="lg" fullWidth className="h-full py-3.5 text-xs tracking-wider uppercase">
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          className="h-full py-3.5 text-xs tracking-wider uppercase"
+        >
           <Search className="w-3.5 h-3.5" />
           Cek Ketersediaan
         </Button>
