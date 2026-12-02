@@ -1,3 +1,4 @@
+import { PAYMENT_METHOD_VALUES } from '../constants/paymentMethod'
 import { storage } from './storage'
 
 const STORAGE_KEY = 'reservasi'
@@ -20,7 +21,7 @@ const SEED_DATA = [
     total_price: 2250000,
     status: 'pending',
     created_at: '2026-12-01T09:15:00.000Z',
-    payment: { method: 'Transfer Bank', status: 'unpaid', amount: 0, paid_at: null },
+    payment: { method: 'tunai', status: 'pending', amount: 2250000, paid_at: null },
   },
   {
     id: 'RSV-009',
@@ -39,7 +40,7 @@ const SEED_DATA = [
     total_price: 550000,
     status: 'confirmed',
     created_at: '2026-12-01T08:40:00.000Z',
-    payment: { method: 'Virtual Account', status: 'paid', amount: 550000, paid_at: '2026-12-01T08:42:00.000Z' },
+    payment: { method: 'transfer', status: 'paid', amount: 550000, paid_at: '2026-12-01T08:42:00.000Z' },
   },
   {
     id: 'RSV-008',
@@ -58,7 +59,7 @@ const SEED_DATA = [
     total_price: 1500000,
     status: 'pending',
     created_at: '2026-12-01T07:55:00.000Z',
-    payment: { method: 'QRIS', status: 'unpaid', amount: 0, paid_at: null },
+    payment: { method: 'tunai', status: 'pending', amount: 1500000, paid_at: null },
   },
   {
     id: 'RSV-007',
@@ -77,7 +78,7 @@ const SEED_DATA = [
     total_price: 2400000,
     status: 'confirmed',
     created_at: '2026-11-30T16:20:00.000Z',
-    payment: { method: 'Transfer Bank', status: 'unpaid', amount: 0, paid_at: null },
+    payment: { method: 'transfer', status: 'paid', amount: 2400000, paid_at: '2026-11-30T16:25:00.000Z' },
   },
   {
     id: 'RSV-006',
@@ -96,7 +97,7 @@ const SEED_DATA = [
     total_price: 1650000,
     status: 'checked_in',
     created_at: '2026-11-30T11:05:00.000Z',
-    payment: { method: 'Kartu Kredit', status: 'paid', amount: 1650000, paid_at: '2026-11-30T11:12:00.000Z' },
+    payment: { method: 'kartu', status: 'paid', amount: 1650000, paid_at: '2026-11-30T11:12:00.000Z' },
   },
   {
     id: 'RSV-005',
@@ -115,7 +116,7 @@ const SEED_DATA = [
     total_price: 1500000,
     status: 'checked_in',
     created_at: '2026-11-29T14:30:00.000Z',
-    payment: { method: 'E-Wallet', status: 'paid', amount: 1500000, paid_at: '2026-11-29T14:35:00.000Z' },
+    payment: { method: 'ewallet', status: 'paid', amount: 1500000, paid_at: '2026-11-29T14:35:00.000Z' },
   },
   {
     id: 'RSV-004',
@@ -134,7 +135,7 @@ const SEED_DATA = [
     total_price: 400000,
     status: 'completed',
     created_at: '2026-11-28T10:10:00.000Z',
-    payment: { method: 'QRIS', status: 'paid', amount: 400000, paid_at: '2026-11-28T10:15:00.000Z' },
+    payment: { method: 'qris', status: 'paid', amount: 400000, paid_at: '2026-11-28T10:15:00.000Z' },
   },
   {
     id: 'RSV-003',
@@ -153,7 +154,7 @@ const SEED_DATA = [
     total_price: 2400000,
     status: 'completed',
     created_at: '2026-11-27T13:45:00.000Z',
-    payment: { method: 'Virtual Account', status: 'paid', amount: 2400000, paid_at: '2026-11-27T13:50:00.000Z' },
+    payment: { method: 'transfer', status: 'paid', amount: 2400000, paid_at: '2026-11-27T13:50:00.000Z' },
   },
   {
     id: 'RSV-002',
@@ -172,7 +173,7 @@ const SEED_DATA = [
     total_price: 750000,
     status: 'cancelled',
     created_at: '2026-11-26T09:00:00.000Z',
-    payment: { method: 'Transfer Bank', status: 'unpaid', amount: 0, paid_at: null },
+    payment: { method: 'transfer', status: 'paid', amount: 750000, paid_at: '2026-11-26T09:05:00.000Z' },
   },
   {
     id: 'RSV-001',
@@ -191,12 +192,12 @@ const SEED_DATA = [
     total_price: 1100000,
     status: 'cancelled',
     created_at: '2026-11-25T18:20:00.000Z',
-    payment: { method: 'Kartu Kredit', status: 'paid', amount: 1100000, paid_at: '2026-11-25T18:25:00.000Z' },
+    payment: { method: 'kartu', status: 'paid', amount: 1100000, paid_at: '2026-11-25T18:25:00.000Z' },
   },
 ]
 
 const TRANSITIONS = {
-  pending: ['confirmed', 'cancelled'],
+  pending: ['cancelled'],
   confirmed: ['checked_in', 'cancelled'],
   checked_in: ['completed'],
   completed: [],
@@ -204,29 +205,43 @@ const TRANSITIONS = {
 }
 
 function hasValidSchema(data) {
-  return Array.isArray(data) && data.every((item) =>
-    item &&
-    typeof item.id === 'string' &&
-    typeof item.booking_code === 'string' &&
-    typeof item.user_name === 'string' &&
-    typeof item.user_email === 'string' &&
-    typeof item.user_phone === 'string' &&
-    typeof item.room_number === 'string' &&
-    typeof item.room_type_name === 'string' &&
-    typeof item.room_image === 'string' &&
-    typeof item.check_in === 'string' &&
-    typeof item.check_out === 'string' &&
-    typeof item.total_nights === 'number' &&
-    typeof item.guest_count === 'number' &&
-    typeof item.price_per_night === 'number' &&
-    typeof item.total_price === 'number' &&
-    typeof item.status === 'string' &&
-    typeof item.created_at === 'string' &&
-    item.payment &&
-    typeof item.payment.method === 'string' &&
-    typeof item.payment.status === 'string' &&
-    typeof item.payment.amount === 'number'
-  )
+  return Array.isArray(data) && data.every((item) => {
+    const payment = item?.payment
+    const paymentStatusValid = payment?.status === 'paid' || payment?.status === 'pending'
+
+    return (
+      item &&
+      typeof item.id === 'string' &&
+      typeof item.booking_code === 'string' &&
+      typeof item.user_name === 'string' &&
+      typeof item.user_email === 'string' &&
+      typeof item.user_phone === 'string' &&
+      typeof item.room_number === 'string' &&
+      typeof item.room_type_name === 'string' &&
+      typeof item.room_image === 'string' &&
+      typeof item.check_in === 'string' &&
+      typeof item.check_out === 'string' &&
+      typeof item.total_nights === 'number' &&
+      typeof item.guest_count === 'number' &&
+      typeof item.price_per_night === 'number' &&
+      typeof item.total_price === 'number' &&
+      typeof item.status === 'string' &&
+      typeof item.created_at === 'string' &&
+      payment &&
+      PAYMENT_METHOD_VALUES.includes(payment.method) &&
+      paymentStatusValid &&
+      typeof payment.amount === 'number' &&
+      payment.amount === item.total_price &&
+      (payment.status !== 'pending' || (
+        payment.method === 'tunai' &&
+        payment.paid_at === null
+      )) &&
+      (payment.status !== 'paid' || (
+        typeof payment.paid_at === 'string' &&
+        payment.paid_at.length > 0
+      ))
+    )
+  })
 }
 
 function readData() {
@@ -256,7 +271,6 @@ export function getStatusActions(item) {
 
   if (item.status === 'pending') {
     return [
-      { next: 'confirmed', label: 'Konfirmasi', tone: 'primary' },
       { next: 'cancelled', label: 'Batalkan', tone: 'danger' },
     ]
   }
@@ -279,6 +293,40 @@ export function getStatusActions(item) {
   }
 
   return []
+}
+
+// POST /api/reservations/:id/cash-payment
+export function recordCashPayment(reservationId) {
+  const data = readData()
+  const item = data.find((entry) => entry.id === reservationId)
+
+  if (
+    !item ||
+    item.status !== 'pending' ||
+    item.payment?.method !== 'tunai' ||
+    item.payment?.status !== 'pending'
+  ) {
+    throw new Error('Pembayaran tidak dapat dicatat untuk reservasi ini.')
+  }
+
+  const next = data.map((entry) =>
+    entry.id === reservationId
+      ? {
+          ...entry,
+          status: 'confirmed',
+          payment: {
+            method: 'tunai',
+            status: 'paid',
+            amount: item.total_price,
+            paid_at: new Date().toISOString(),
+          },
+        }
+      : entry
+  )
+
+  // NOTE: validasi sebenarnya di backend
+  writeData(next)
+  return next.find((entry) => entry.id === reservationId)
 }
 
 export function updateReservasiStatus(id, nextStatus) {

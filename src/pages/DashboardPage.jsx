@@ -16,6 +16,7 @@ const QUICK_ACCESS_ROUTES = {
   kamar: '/kamar',
   fasilitas: '/fasilitas',
   reservasi: '/admin/reservasi',
+  pembayaran: '/admin/pembayaran',
 }
 
 export default function DashboardPage() {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import Badge from '../ui/Badge'
+import PembayaranStatusBadge, { methodLabel } from '../pembayaran/PembayaranStatusBadge'
 import ReservasiStatusBadge from './ReservasiStatusBadge'
 import { getStatusActions } from '../../services/reservasiService'
 import { formatDateTime, formatRupiah } from '../../utils/format'
@@ -19,16 +19,7 @@ function InfoRow({ label, children }) {
   )
 }
 
-function PaymentBadge({ status }) {
-  const paid = status === 'paid'
-  return (
-    <Badge className={paid ? 'bg-status-confirmed-bg text-status-confirmed-text' : 'bg-status-pending-bg text-status-pending-text'}>
-      {paid ? 'Lunas' : 'Belum bayar'}
-    </Badge>
-  )
-}
-
-export default function ReservasiDetailDrawer({ open, item, onClose, onAction }) {
+export default function ReservasiDetailDrawer({ open, item, onClose, onAction, onRecordCashPayment = () => {} }) {
   useEffect(() => {
     if (!open) return undefined
     function handleKeyDown(event) {
@@ -43,6 +34,7 @@ export default function ReservasiDetailDrawer({ open, item, onClose, onAction })
   if (!open || !item) return null
 
   const actions = getStatusActions(item)
+  const isCashPending = item.status === 'pending' && item.payment?.method === 'tunai'
 
   return (
     <div className="fixed inset-0 z-50">
@@ -144,16 +136,30 @@ export default function ReservasiDetailDrawer({ open, item, onClose, onAction })
           <section className="mt-6">
             <h3 className="text-[12px] font-bold uppercase leading-[18px] tracking-[1px] text-dashboard-muted">Pembayaran</h3>
             <dl className="mt-[10px] grid gap-3">
-              <InfoRow label="Metode">{item.payment?.method ?? '-'}</InfoRow>
-              <InfoRow label="Status"><PaymentBadge status={item.payment?.status} /></InfoRow>
-              <InfoRow label="Jumlah">{formatRupiah(item.payment?.amount)}</InfoRow>
+              <InfoRow label="Metode">{methodLabel(item.payment?.method) ?? '-'}</InfoRow>
+              <InfoRow label="Status"><PembayaranStatusBadge status={item.payment?.status} /></InfoRow>
+              <InfoRow label="Jumlah tagihan">{formatRupiah(item.payment?.amount ?? item.total_price)}</InfoRow>
               <InfoRow label="Waktu bayar">{formatDateTime(item.payment?.paid_at)}</InfoRow>
             </dl>
+            {isCashPending && (
+              <p className="mt-3 text-xs text-dashboard-muted">
+                Pelanggan memilih bayar di resepsionis. Catat pembayaran setelah uang diterima.
+              </p>
+            )}
           </section>
         </div>
 
-        {actions.length > 0 && (
+        {(actions.length > 0 || isCashPending) && (
           <div className="shrink-0 flex flex-wrap justify-end gap-2 border-t border-slate-200 px-6 py-4">
+            {isCashPending && (
+              <button
+                type="button"
+                onClick={() => onRecordCashPayment(item)}
+                className={`h-10 rounded-full px-[18px] text-[12px] font-bold leading-[18px] transition ${ACTION_TONES.primary}`}
+              >
+                Catat Pembayaran
+              </button>
+            )}
             {actions.map((action) => (
               <button
                 key={action.next}

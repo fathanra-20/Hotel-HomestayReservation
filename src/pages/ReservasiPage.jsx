@@ -10,7 +10,8 @@ import {
   RESERVATION_STATUS_OPTIONS,
   RESERVATION_STATUS_VALUES,
 } from '../constants/reservationStatus'
-import { listReservasi, updateReservasiStatus } from '../services/reservasiService'
+import { listReservasi, recordCashPayment, updateReservasiStatus } from '../services/reservasiService'
+import { formatRupiah } from '../utils/format'
 
 const PAGE_SIZE = 8
 const STATUS_VALUES = RESERVATION_STATUS_VALUES
@@ -18,8 +19,6 @@ const STATUS_VALUES = RESERVATION_STATUS_VALUES
 function describeAction(item, next) {
   const code = item?.booking_code ?? ''
   switch (next) {
-    case 'confirmed':
-      return { title: 'Konfirmasi reservasi?', message: `Reservasi ${code} akan dikonfirmasi.`, confirmLabel: 'Konfirmasi', tone: 'primary' }
     case 'cancelled':
       return { title: 'Batalkan reservasi?', message: `Reservasi ${code} akan dibatalkan. Tindakan ini tidak dapat diurungkan.`, confirmLabel: 'Batalkan', tone: 'danger' }
     case 'checked_in':
@@ -49,6 +48,7 @@ export default function ReservasiPage() {
   const [page, setPage] = useState(1)
   const [detail, setDetail] = useState(null)
   const [pendingAction, setPendingAction] = useState(null)
+  const [pendingCashPayment, setPendingCashPayment] = useState(null)
 
   function load() {
     setLoading(true)
@@ -160,6 +160,24 @@ export default function ReservasiPage() {
   }
 
   const pendingInfo = pendingAction ? describeAction(pendingAction.item, pendingAction.next) : null
+
+  function requestCashPayment(item) {
+    setPendingCashPayment(item)
+  }
+
+  function confirmCashPayment() {
+    if (!pendingCashPayment) return
+    try {
+      const updated = recordCashPayment(pendingCashPayment.id)
+      setRows(listReservasi())
+      setDetail((current) => (current && current.id === updated.id ? updated : current))
+      setPendingCashPayment(null)
+      showToast('Pembayaran tunai berhasil dicatat.')
+    } catch (err) {
+      setPendingCashPayment(null)
+      showToast(err?.message || 'Gagal mencatat pembayaran tunai.', 'error')
+    }
+  }
 
   return (
     <DashboardLayout title="Reservasi" activeNav="reservasi">
@@ -321,6 +339,7 @@ export default function ReservasiPage() {
         item={detail}
         onClose={() => setDetail(null)}
         onAction={requestAction}
+        onRecordCashPayment={requestCashPayment}
       />
       <ConfirmDialog
         open={Boolean(pendingAction)}
@@ -330,6 +349,15 @@ export default function ReservasiPage() {
         tone={pendingInfo?.tone}
         onConfirm={confirmAction}
         onCancel={() => setPendingAction(null)}
+      />
+      <ConfirmDialog
+        open={Boolean(pendingCashPayment)}
+        title={`Catat pembayaran tunai ${formatRupiah(pendingCashPayment?.total_price ?? 0)} untuk ${pendingCashPayment?.booking_code ?? ''}?`}
+        confirmLabel="Ya, Catat"
+        cancelLabel="Batal"
+        tone="primary"
+        onConfirm={confirmCashPayment}
+        onCancel={() => setPendingCashPayment(null)}
       />
       <Toast message={toast} tone={toastType} />
     </DashboardLayout>

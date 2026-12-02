@@ -19,6 +19,7 @@ const NAV_ROUTES = {
   kamar: '/kamar',
   fasilitas: '/fasilitas',
   reservasi: '/admin/reservasi',
+  pembayaran: '/admin/pembayaran',
 }
 
 const NAV_ICONS = {

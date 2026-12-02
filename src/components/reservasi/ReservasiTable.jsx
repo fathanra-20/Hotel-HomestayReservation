@@ -14,7 +14,7 @@ const COLUMNS = [
 ]
 
 const CELL = 'px-3 py-3 align-middle'
-const HEADER = 'bg-dashboard-soft px-3 py-3 text-left text-xs font-semibold uppercase whitespace-nowrap align-middle'
+const HEADER = 'bg-dashboard-soft px-3 py-3 text-left text-sm font-semibold leading-[16.5px] whitespace-nowrap align-middle'
 
 function TableHeader() {
   return (

@@ -11,3 +11,17 @@
     @apply bg-dashboard-page text-dashboard-ink antialiased;
   }
 }
+
+@layer utilities {
+  .bg-surface-field {
+    @apply bg-white;
+  }
+
+  .text-danger {
+    @apply text-status-cancelled-text;
+  }
+
+  .border-danger {
+    @apply border-status-cancelled-text;
+  }
+}
