@@ -22,12 +22,12 @@ export default function KamarTable({ rows, loading, onEdit, onDelete, onDetail }
             <table className="w-full table-fixed border-separate border-spacing-0 text-sm leading-[16.5px]">
               <thead>
                 <tr className="h-[34px] text-sm font-semibold leading-[16.5px] text-dashboard-muted">
-                  <th className="w-[10%] rounded-l-[10px] bg-dashboard-soft px-[8px] py-[10px] text-left">Foto</th>
-                  <th className="w-[15%] bg-dashboard-soft px-[8px] py-[10px] text-left">Nomor Kamar</th>
-                  <th className="w-[18%] bg-dashboard-soft px-[8px] py-[10px] text-left">Tipe</th>
-                  <th className="w-[22%] bg-dashboard-soft px-[8px] py-[10px] text-left">Harga / Malam</th>
-                  <th className="w-[17%] bg-dashboard-soft px-[8px] py-[10px] text-left">Status</th>
-                  <th className="w-[18%] rounded-r-[10px] bg-dashboard-soft px-[8px] py-[10px] text-center">Aksi</th>
+                  <th className="w-[9%] rounded-l-[10px] bg-dashboard-soft px-[8px] py-[10px] text-left">Foto</th>
+                  <th className="w-[20%] bg-dashboard-soft px-[8px] py-[10px] text-left">Kamar</th>
+                  <th className="w-[16%] bg-dashboard-soft px-[8px] py-[10px] text-left">Tipe</th>
+                  <th className="w-[20%] bg-dashboard-soft px-[8px] py-[10px] text-left">Harga / Malam</th>
+                  <th className="w-[15%] bg-dashboard-soft px-[8px] py-[10px] text-left">Status</th>
+                  <th className="w-[20%] rounded-r-[10px] bg-dashboard-soft px-[8px] py-[10px] text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody className="mt-[8px] text-sm leading-[16.5px]">
@@ -85,12 +85,12 @@ export default function KamarTable({ rows, loading, onEdit, onDelete, onDetail }
           <table className="w-full table-fixed border-separate border-spacing-0 text-sm leading-[16.5px]">
             <thead>
               <tr className="h-[34px] text-sm font-semibold leading-[16.5px] text-dashboard-muted">
-                <th className="w-[10%] rounded-l-[10px] bg-dashboard-soft px-[8px] py-[10px] text-left">Foto</th>
-                <th className="w-[15%] bg-dashboard-soft px-[8px] py-[10px] text-left">Nomor Kamar</th>
-                <th className="w-[18%] bg-dashboard-soft px-[8px] py-[10px] text-left">Tipe</th>
-                <th className="w-[22%] bg-dashboard-soft px-[8px] py-[10px] text-left">Harga / Malam</th>
-                <th className="w-[17%] bg-dashboard-soft px-[8px] py-[10px] text-left">Status</th>
-                <th className="w-[18%] rounded-r-[10px] bg-dashboard-soft px-[8px] py-[10px] text-center">Aksi</th>
+                <th className="w-[9%] rounded-l-[10px] bg-dashboard-soft px-[8px] py-[10px] text-left">Foto</th>
+                <th className="w-[20%] bg-dashboard-soft px-[8px] py-[10px] text-left">Kamar</th>
+                <th className="w-[16%] bg-dashboard-soft px-[8px] py-[10px] text-left">Tipe</th>
+                <th className="w-[20%] bg-dashboard-soft px-[8px] py-[10px] text-left">Harga / Malam</th>
+                <th className="w-[15%] bg-dashboard-soft px-[8px] py-[10px] text-left">Status</th>
+                <th className="w-[20%] rounded-r-[10px] bg-dashboard-soft px-[8px] py-[10px] text-center">Aksi</th>
               </tr>
             </thead>
             <tbody className="text-sm leading-[16.5px]">
@@ -110,8 +110,9 @@ export default function KamarTable({ rows, loading, onEdit, onDelete, onDetail }
                     </button>
                   </td>
                   <td className="px-[8px] py-[10px]">
-                    <button type="button" onClick={() => onDetail(row)} className="w-fit text-left font-semibold text-dashboard-deep transition hover:underline">
-                      {row.nomorKamar}
+                    <button type="button" onClick={() => onDetail(row)} className="w-fit text-left transition hover:underline">
+                      <span className="block font-semibold text-dashboard-deep">{row.name || `Kamar ${row.nomorKamar}`}</span>
+                      <span className="block text-[12px] font-normal text-dashboard-muted">No. {row.nomorKamar}</span>
                     </button>
                   </td>
                   <td className="px-[8px] py-[10px] text-dashboard-muted">{row.tipeKamar}</td>
@@ -166,8 +167,9 @@ export default function KamarTable({ rows, loading, onEdit, onDelete, onDetail }
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <button type="button" onClick={() => onDetail(row)} className="text-left text-sm font-bold leading-[19.5px] text-dashboard-deep transition hover:underline">
-                      {row.nomorKamar}
+                    <button type="button" onClick={() => onDetail(row)} className="text-left transition hover:underline">
+                      <span className="block text-sm font-bold leading-[19.5px] text-dashboard-deep">{row.name || `Kamar ${row.nomorKamar}`}</span>
+                      <span className="block text-[12px] font-normal text-dashboard-muted">No. {row.nomorKamar}</span>
                     </button>
                     <Badge className={`${row.status === 'Aktif' ? 'bg-status-confirmed-bg text-status-confirmed-text' : 'bg-status-pending-bg text-status-pending-text'} text-sm leading-[21px]`}>
                       {row.status}

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { listTipeKamar } from '../../services/tipeKamarService'
-
-const KAMAR_STATUS_OPTIONS = ['Aktif', 'Maintenance']
+import { KAMAR_STATUS_OPTIONS } from '../../services/kamarService'
+import FilterSelect from '../ui/FilterSelect'
 
 function formatRupiah(value) {
   return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0)
 }
 
 const EMPTY_FORM = {
+  name: '',
   tipeKamar: '',
   nomorKamar: '',
   hargaPermalam: '',
@@ -17,6 +18,7 @@ const EMPTY_FORM = {
 
 function validate(values) {
   const errors = {}
+  if (!values.name.trim()) errors.name = 'Nama kamar wajib diisi.'
   if (!values.tipeKamar) errors.tipeKamar = 'Tipe kamar wajib dipilih.'
   if (!values.nomorKamar.trim()) errors.nomorKamar = 'Nomor kamar wajib diisi.'
   if (!values.hargaPermalam || Number(values.hargaPermalam) <= 0) errors.hargaPermalam = 'Harga harus lebih dari 0.'
@@ -37,6 +39,7 @@ export default function KamarFormModal({ open, initial, onClose, onSubmit }) {
         setValues({
           ...EMPTY_FORM,
           ...initial,
+          name: initial.name ?? `Kamar ${initial.nomorKamar ?? ''}`.trim(),
           tipeKamar: initial.tipeKamar,
           hargaPermalam: initial.hargaPermalam ?? selectedType?.hargaPermalam ?? '',
           foto: initial.foto ?? '',
@@ -111,18 +114,34 @@ export default function KamarFormModal({ open, initial, onClose, onSubmit }) {
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
           <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-1 sm:col-span-2">
+              <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Nama kamar</span>
+              <input
+                type="text"
+                placeholder="Contoh: Kamar 101"
+                value={values.name}
+                onChange={(event) => update('name', event.target.value)}
+                className={inputClass}
+              />
+              {errors.name && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{errors.name}</span>}
+            </label>
+
             <label className="grid gap-1">
               <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Tipe kamar</span>
-              <select
+              <FilterSelect
+                id="kamar-tipe"
                 value={values.tipeKamar}
-                onChange={(event) => handleTypeChange(event.target.value)}
-                className={inputClass}
-              >
-                <option value="">Pilih tipe kamar</option>
-                {tipeKamarOptions.map((option) => (
-                  <option key={option.id} value={option.tipeKamar}>{option.tipeKamar}</option>
-                ))}
-              </select>
+                onChange={handleTypeChange}
+                ariaLabel="Pilih tipe kamar"
+                className="w-full"
+                options={[
+                  { value: '', label: 'Pilih tipe kamar' },
+                  ...tipeKamarOptions.map((option) => ({
+                    value: option.tipeKamar,
+                    label: option.tipeKamar,
+                  })),
+                ]}
+              />
               {errors.tipeKamar && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{errors.tipeKamar}</span>}
             </label>
 
@@ -151,15 +170,17 @@ export default function KamarFormModal({ open, initial, onClose, onSubmit }) {
 
             <label className="grid gap-1">
               <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Status</span>
-              <select
+              <FilterSelect
+                id="kamar-status"
                 value={values.status}
-                onChange={(event) => update('status', event.target.value)}
-                className={inputClass}
-              >
-                {KAMAR_STATUS_OPTIONS.map((option) => (
-                  <option key={option} value={option}>{option}</option>
-                ))}
-              </select>
+                onChange={(value) => update('status', value)}
+                ariaLabel="Pilih status kamar"
+                className="w-full"
+                options={KAMAR_STATUS_OPTIONS.map((option) => ({
+                  value: typeof option === 'string' ? option : option.value,
+                  label: typeof option === 'string' ? option : option.label,
+                }))}
+              />
               {errors.status && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{errors.status}</span>}
             </label>
           </div>

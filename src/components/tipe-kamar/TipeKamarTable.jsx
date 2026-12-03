@@ -17,10 +17,11 @@ export default function TipeKamarTable({ rows, onEdit, onDelete, onDetail }) {
       </div>
 
       <div className="mx-[15px] mt-[18px] overflow-x-auto">
-        <div className="min-w-[640px]">
-          <div className="grid grid-cols-[minmax(120px,1.1fr)_minmax(90px,0.8fr)_minmax(120px,1fr)_minmax(180px,2fr)_minmax(130px,1fr)] items-center gap-3 rounded-[10px] bg-dashboard-soft px-[8px] py-[10px] text-sm font-semibold leading-[16.5px] text-dashboard-muted">
+        <div className="min-w-[760px]">
+          <div className="grid grid-cols-[minmax(140px,1.2fr)_minmax(90px,0.7fr)_minmax(90px,0.7fr)_minmax(120px,1fr)_minmax(180px,1.8fr)_minmax(130px,1fr)] items-center gap-3 rounded-[10px] bg-dashboard-soft px-[8px] py-[10px] text-sm font-semibold leading-[16.5px] text-dashboard-muted">
             <span>Tipe Kamar</span>
-            <span>Jumlah Kamar</span>
+            <span>Kapasitas</span>
+            <span>Jumlah</span>
             <span>Harga Permalam</span>
             <span>Fasilitas</span>
             <span className="text-center">Aksi</span>
@@ -33,14 +34,18 @@ export default function TipeKamarTable({ rows, onEdit, onDelete, onDetail }) {
               </div>
             ) : (
               rows.map((row, index) => (
-                <div key={row.id} className="grid grid-cols-[minmax(120px,1.1fr)_minmax(90px,0.8fr)_minmax(120px,1fr)_minmax(180px,2fr)_minmax(130px,1fr)] items-center gap-3 px-[8px] py-[12px] text-sm leading-[16.5px] text-dashboard-ink">
+                <div key={row.id} className="grid grid-cols-[minmax(140px,1.2fr)_minmax(90px,0.7fr)_minmax(90px,0.7fr)_minmax(120px,1fr)_minmax(180px,1.8fr)_minmax(130px,1fr)] items-center gap-3 px-[8px] py-[12px] text-sm leading-[16.5px] text-dashboard-ink">
                   <button
                     type="button"
                     onClick={() => onDetail(row)}
-                    className="w-fit text-left font-semibold text-dashboard-deep transition hover:underline"
+                    className="flex w-fit items-center gap-2 text-left font-semibold text-dashboard-deep transition hover:underline"
                   >
-                    {row.tipeKamar}
+                    {row.image ? (
+                      <img src={row.image} alt={row.tipeKamar} className="h-8 w-12 shrink-0 rounded-md object-cover" />
+                    ) : null}
+                    <span>{row.tipeKamar}</span>
                   </button>
+                  <span>{row.capacity ?? 1} Tamu</span>
                   <span>{row.jumlahKamar} Kamar</span>
                   <span>{money.format(row.hargaPermalam)}</span>
                   <span className="flex flex-wrap gap-1">
@@ -71,7 +76,7 @@ export default function TipeKamarTable({ rows, onEdit, onDelete, onDetail }) {
                     </button>
                   </span>
                   {index < rows.length - 1 && (
-                    <span className="col-span-5 -mb-[12px] h-px bg-dashboard-line" />
+                    <span className="col-span-6 -mb-[12px] h-px bg-dashboard-line" />
                   )}
                 </div>
               ))

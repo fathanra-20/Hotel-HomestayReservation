@@ -32,6 +32,10 @@ export default function KamarDetailModal({ open, item, onClose }) {
 
         <dl className="mt-[18px] grid gap-3">
           <div className="flex items-start justify-between gap-4 border-b border-dashboard-line pb-[10px]">
+            <dt className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Nama kamar</dt>
+            <dd className="text-[12px] font-bold leading-[18px] text-dashboard-ink">{item.name || `Kamar ${item.nomorKamar}`}</dd>
+          </div>
+          <div className="flex items-start justify-between gap-4 border-b border-dashboard-line pb-[10px]">
             <dt className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Nomor kamar</dt>
             <dd className="text-[12px] font-bold leading-[18px] text-dashboard-ink">{item.nomorKamar}</dd>
           </div>

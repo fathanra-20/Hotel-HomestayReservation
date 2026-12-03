@@ -18,13 +18,17 @@ const SEED_DATA = [
   { id: 'FS-007', name: 'Mini Bar', icon: 'minibar' },
 ]
 
+// FE contract-ready shape for ERD FACILITIES (id, name, icon). ROOM_TYPE_FACILITIES
+// mock uses tipeKamar.fasilitas names; pivot-ready mapping exported by tipeKamarService.getRoomTypeFacilityRelations().
+function normalizeItem(item, index = 0) {
+  const name = String(item?.name ?? '').trim()
+  const id = String(item?.id ?? '').trim() || `FS-${String(index + 1).padStart(3, '0')}`
+  const icon = String(item?.icon ?? '').trim() || 'sparkles'
+  return { id, name, icon }
+}
+
 function hasValidSchema(data) {
-  return Array.isArray(data) && data.every((item) =>
-    item &&
-    typeof item.id === 'string' &&
-    typeof item.name === 'string' &&
-    typeof item.icon === 'string'
-  )
+  return Array.isArray(data)
 }
 
 function readData() {
@@ -33,7 +37,27 @@ function readData() {
     storage.set(STORAGE_KEY, SEED_DATA)
     return SEED_DATA
   }
-  return data
+
+  const seenIds = new Set()
+  const seenNames = new Set()
+  const next = []
+  data.forEach((item, index) => {
+    const normalized = normalizeItem(item, index)
+    if (!normalized.name) return
+    const nameKey = normalized.name.toLowerCase()
+    if (seenNames.has(nameKey)) return
+    let id = normalized.id
+    while (seenIds.has(id)) id = `FS-${Date.now()}-${next.length}`
+    seenIds.add(id)
+    seenNames.add(nameKey)
+    next.push({ ...normalized, id })
+  })
+
+  const result = next.length > 0 ? next : SEED_DATA
+  if (JSON.stringify(result) !== JSON.stringify(data)) {
+    writeData(result)
+  }
+  return result
 }
 
 function writeData(data) {

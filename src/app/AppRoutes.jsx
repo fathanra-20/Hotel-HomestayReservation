@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import AvailabilityPage from '../pages/AvailabilityPage'
 import DashboardPage from '../pages/DashboardPage'
 import FasilitasPage from '../pages/FasilitasPage'
 import KamarPage from '../pages/KamarPage'
@@ -18,6 +19,8 @@ export function AppRoutes() {
         <Route path="/reservasi" element={<Navigate to="/admin/reservasi" replace />} />
         <Route path="/admin/pembayaran" element={<PembayaranPage />} />
         <Route path="/pembayaran" element={<Navigate to="/admin/pembayaran" replace />} />
+        <Route path="/admin/pencarian-kamar" element={<Navigate to="/admin/ketersediaan" replace />} />
+        <Route path="/admin/ketersediaan" element={<AvailabilityPage />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

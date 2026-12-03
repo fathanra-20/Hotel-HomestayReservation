@@ -17,6 +17,10 @@
     @apply bg-white;
   }
 
+  .bg-surface-track {
+    @apply bg-slate-100;
+  }
+
   .text-danger {
     @apply text-status-cancelled-text;
   }

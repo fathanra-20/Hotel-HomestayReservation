@@ -55,7 +55,7 @@ export const QUICK_ACCESS = [
   { id: 'kamar', title: 'Kamar', description: 'Unit & Status Kamar', icon: 'bed', align: 'center' },
   { id: 'fasilitas', title: 'Fasilitas', description: 'Layanan Properti', icon: 'facility', align: 'center' },
   { id: 'reservasi', title: 'Reservasi', description: 'Cari & Ubah Status', icon: 'calendar', align: 'center' },
-  { id: 'pembayaran', title: 'Pembayaran', description: 'Lihat Data Simulasi', icon: 'wallet', align: 'center' },
+  { id: 'pembayaran', title: 'Pembayaran', description: 'Lihat Data', icon: 'wallet', align: 'center' },
   { id: 'ketersediaan', title: 'Ketersediaan', description: 'Kalender Kamar', icon: 'calendar', align: 'center' },
 ]
 

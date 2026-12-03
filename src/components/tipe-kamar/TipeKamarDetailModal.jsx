@@ -28,10 +28,18 @@ export default function TipeKamarDetailModal({ open, item, onClose }) {
           </button>
         </div>
 
+        {item.image ? (
+          <img src={item.image} alt={item.tipeKamar} className="mt-[18px] h-44 w-full rounded-[16px] object-cover" />
+        ) : null}
+
         <dl className="mt-[18px] grid gap-3">
           <div className="flex items-start justify-between gap-4 border-b border-dashboard-line pb-[10px]">
             <dt className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Tipe Kamar</dt>
             <dd className="text-[12px] font-bold leading-[18px] text-dashboard-ink">{item.tipeKamar}</dd>
+          </div>
+          <div className="flex items-start justify-between gap-4 border-b border-dashboard-line pb-[10px]">
+            <dt className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Kapasitas</dt>
+            <dd className="text-[12px] font-bold leading-[18px] text-dashboard-ink">{item.capacity ?? 1} Tamu</dd>
           </div>
           <div className="flex items-start justify-between gap-4 border-b border-dashboard-line pb-[10px]">
             <dt className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Jumlah Kamar</dt>
@@ -40,6 +48,10 @@ export default function TipeKamarDetailModal({ open, item, onClose }) {
           <div className="flex items-start justify-between gap-4 border-b border-dashboard-line pb-[10px]">
             <dt className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Harga Permalam</dt>
             <dd className="text-[12px] font-bold leading-[18px] text-dashboard-ink">{money.format(item.hargaPermalam)}</dd>
+          </div>
+          <div className="border-b border-dashboard-line pb-[10px]">
+            <dt className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Deskripsi</dt>
+            <dd className="mt-[4px] text-[12px] leading-[18px] text-dashboard-ink">{item.description || '-'}</dd>
           </div>
           <div>
             <dt className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Fasilitas</dt>

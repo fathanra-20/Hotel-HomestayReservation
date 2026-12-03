@@ -2,16 +2,27 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import PembayaranStatCards from '../components/pembayaran/PembayaranStatCards'
 import PembayaranTable from '../components/pembayaran/PembayaranTable'
+import FilterSelect from '../components/ui/FilterSelect'
 import { PAYMENT_METHOD_OPTIONS } from '../constants/paymentMethod'
 import { PAYMENT_STATUS_OPTIONS, PAYMENT_STATUS_VALUES } from '../constants/paymentStatus'
 import DashboardLayout from '../layouts/DashboardLayout'
 import { listPembayaran } from '../services/pembayaranService'
 
 const PAGE_SIZE = 8
-const SIMULASI_NOTE = 'Pembayaran bersifat simulasi dan tidak melibatkan uang sungguhan.'
 
 function transactionDay(value) {
   return String(value ?? '').slice(0, 10)
+}
+
+function getWibYm(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(date)
+  const year = parts.find((part) => part.type === 'year')?.value
+  const month = parts.find((part) => part.type === 'month')?.value
+  return `${year}-${month}`
 }
 
 export default function PembayaranPage() {
@@ -76,6 +87,7 @@ export default function PembayaranPage() {
       const matchSearch =
         !keyword ||
         String(row.booking_code ?? '').toLowerCase().includes(keyword) ||
+        String(row.payment_code ?? '').toLowerCase().includes(keyword) ||
         String(row.user_name ?? '').toLowerCase().includes(keyword)
       const matchStatus = filterStatus === 'all' || row.status === filterStatus
       const matchMethod = filterMethod === 'all' || row.method === filterMethod
@@ -92,21 +104,30 @@ export default function PembayaranPage() {
   }, [rows, search, filterStatus, filterMethod, dateFrom, dateTo, dateError])
 
   const stats = useMemo(() => {
+    const currentYm = getWibYm()
     return rows.reduce(
       (acc, row) => {
         const amount = Number(row.amount) || 0
-        if (row.status === 'paid') {
+        const paidDate = row.paid_at ? new Date(row.paid_at) : null
+        const paidThisMonth =
+          row.status === 'paid' &&
+          paidDate &&
+          !Number.isNaN(paidDate.getTime()) &&
+          getWibYm(paidDate) === currentYm
+
+        if (paidThisMonth) {
           acc.totalPendapatan += amount
           acc.transaksiLunas += 1
-        } else if (row.status === 'pending') {
-          acc.menungguPembayaran += 1
+        }
+        if (row.status === 'refunded') {
+          acc.pembayaranDikembalikan += 1
         }
         if (row.method === 'tunai') {
           acc.pembayaranTunai += 1
         }
         return acc
       },
-      { totalPendapatan: 0, transaksiLunas: 0, menungguPembayaran: 0, pembayaranTunai: 0 }
+      { totalPendapatan: 0, transaksiLunas: 0, pembayaranTunai: 0, pembayaranDikembalikan: 0 }
     )
   }, [rows])
 
@@ -138,9 +159,6 @@ export default function PembayaranPage() {
           <h1 className="text-[30px] font-bold leading-[45px] text-dashboard-ink">Kelola Pembayaran</h1>
           <p className="mt-[4px] text-[14px] font-normal leading-[21px] text-dashboard-muted">
             Pantau seluruh pembayaran pelanggan. Halaman ini hanya untuk melihat data.
-          </p>
-          <p className="mt-[6px] inline-flex rounded-full bg-dashboard-soft px-[12px] py-[4px] text-[12px] font-medium leading-[18px] text-dashboard-deep">
-            {SIMULASI_NOTE}
           </p>
         </section>
 
@@ -187,7 +205,7 @@ export default function PembayaranPage() {
                 id="pembayaran-search"
                 type="text"
                 aria-label="Cari pembayaran"
-                placeholder="Kode booking atau nama..."
+                placeholder="Kode booking, payment code, atau nama..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 className="h-10 w-full min-w-0 rounded-full border border-dashboard-line bg-surface-field px-4 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/40"
@@ -199,64 +217,26 @@ export default function PembayaranPage() {
             <label htmlFor="pembayaran-status" className="mb-1.5 block text-xs font-semibold text-dashboard-muted">
               Status
             </label>
-            <div className="relative">
-              <select
-                id="pembayaran-status"
-                aria-label="Filter status"
-                value={filterStatus}
-                onChange={(event) => changeStatus(event.target.value)}
-                className="h-10 w-full min-w-0 appearance-none truncate rounded-full border border-dashboard-line bg-surface-field px-3 pr-9 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/40"
-              >
-                <option value="all">Semua status</option>
-                {PAYMENT_STATUS_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-              <svg
-                viewBox="0 0 24 24"
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </div>
+            <FilterSelect
+              id="pembayaran-status"
+              value={filterStatus}
+              onChange={changeStatus}
+              ariaLabel="Filter status pembayaran"
+              options={[{ value: 'all', label: 'Semua' }, ...PAYMENT_STATUS_OPTIONS.map((option) => ({ value: option.value, label: option.label }))]}
+            />
           </div>
 
           <div className="min-w-0">
             <label htmlFor="pembayaran-method" className="mb-1.5 block text-xs font-semibold text-dashboard-muted">
               Metode
             </label>
-            <div className="relative">
-              <select
-                id="pembayaran-method"
-                aria-label="Filter metode"
-                value={filterMethod}
-                onChange={(event) => setFilterMethod(event.target.value)}
-                className="h-10 w-full min-w-0 appearance-none truncate rounded-full border border-dashboard-line bg-surface-field px-3 pr-9 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/40"
-              >
-                <option value="all">Semua metode</option>
-                {PAYMENT_METHOD_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-              <svg
-                viewBox="0 0 24 24"
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </div>
+            <FilterSelect
+              id="pembayaran-method"
+              value={filterMethod}
+              onChange={setFilterMethod}
+              ariaLabel="Filter metode pembayaran"
+              options={[{ value: 'all', label: 'Semua' }, ...PAYMENT_METHOD_OPTIONS.map((option) => ({ value: option.value, label: option.label }))]}
+            />
           </div>
 
           <div className="min-w-0">

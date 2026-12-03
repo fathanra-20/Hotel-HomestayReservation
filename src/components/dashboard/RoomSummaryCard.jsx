@@ -6,7 +6,7 @@ const TONES = {
   warning: 'bg-warning',
 }
 
-export default function RoomSummaryCard({ summary }) {
+export default function RoomSummaryCard({ summary, to }) {
   const total = summary.segments.reduce((sum, segment) => sum + parseInt(segment.count, 10), 0)
 
   return (
@@ -21,6 +21,7 @@ export default function RoomSummaryCard({ summary }) {
       </div>
 
       <ArrowLinkButton
+        to={to}
         tone="soft"
         className="absolute right-6 top-6 h-9 w-fit px-[14px] text-sm leading-[21px]"
       >

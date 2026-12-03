@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import Toast from '../components/ui/Toast'
+import FilterSelect from '../components/ui/FilterSelect'
 import KamarDetailModal from '../components/kamar/KamarDetailModal'
 import KamarFormModal from '../components/kamar/KamarFormModal'
 import KamarTable from '../components/kamar/KamarTable'
@@ -185,57 +186,28 @@ export default function KamarPage() {
 
           <label className="block">
             <span className="mb-1.5 block text-xs font-medium text-slate-600">Tipe Kamar</span>
-            <div className="relative">
-              <select
-                value={filterType}
-                onChange={(event) => setFilterType(event.target.value)}
-                className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-3 pr-9 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30"
-              >
-                <option value="all">Semua tipe kamar</option>
-                {tipeOptions.map((option) => (
-                  <option key={option.id} value={option.tipeKamar}>{option.tipeKamar}</option>
-                ))}
-              </select>
-              <svg
-                viewBox="0 0 24 24"
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </div>
+            <FilterSelect
+              id="kamar-type-filter"
+              value={filterType}
+              onChange={setFilterType}
+              ariaLabel="Filter tipe kamar"
+              options={[{ value: 'all', label: 'Semua' }, ...tipeOptions.map((option) => ({ value: option.tipeKamar, label: option.tipeKamar }))]}
+            />
           </label>
 
           <label className="block">
             <span className="mb-1.5 block text-xs font-medium text-slate-600">Status</span>
-            <div className="relative">
-              <select
-                value={filterStatus}
-                onChange={(event) => setFilterStatus(event.target.value)}
-                className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-3 pr-9 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30"
-              >
-                <option value="all">Semua</option>
-                <option value="Aktif">Aktif</option>
-                <option value="Maintenance">Maintenance</option>
-              </select>
-              <svg
-                viewBox="0 0 24 24"
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </div>
+            <FilterSelect
+              id="kamar-status-filter"
+              value={filterStatus}
+              onChange={setFilterStatus}
+              ariaLabel="Filter status kamar"
+              options={[
+                { value: 'all', label: 'Semua' },
+                { value: 'Aktif', label: 'Aktif' },
+                { value: 'Maintenance', label: 'Maintenance' },
+              ]}
+            />
           </label>
 
           <button

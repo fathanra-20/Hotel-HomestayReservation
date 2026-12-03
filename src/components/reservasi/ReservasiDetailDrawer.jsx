@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import PembayaranStatusBadge, { methodLabel } from '../pembayaran/PembayaranStatusBadge'
 import ReservasiStatusBadge from './ReservasiStatusBadge'
-import { getStatusActions } from '../../services/reservasiService'
+import { getReservationStatusLogs, getStatusActions } from '../../services/reservasiService'
+import { RESERVATION_STATUS } from '../../constants/reservationStatus'
 import { formatDateTime, formatRupiah } from '../../utils/format'
 import { formatDateNumeric } from '../../utils/formatDate'
 
@@ -35,6 +36,7 @@ export default function ReservasiDetailDrawer({ open, item, onClose, onAction, o
 
   const actions = getStatusActions(item)
   const isCashPending = item.status === 'pending' && item.payment?.method === 'tunai'
+  const statusLogs = getReservationStatusLogs(item.id)
 
   return (
     <div className="fixed inset-0 z-50">
@@ -139,12 +141,38 @@ export default function ReservasiDetailDrawer({ open, item, onClose, onAction, o
               <InfoRow label="Metode">{methodLabel(item.payment?.method) ?? '-'}</InfoRow>
               <InfoRow label="Status"><PembayaranStatusBadge status={item.payment?.status} /></InfoRow>
               <InfoRow label="Jumlah tagihan">{formatRupiah(item.payment?.amount ?? item.total_price)}</InfoRow>
+              {item.payment_deadline ? <InfoRow label="Batas bayar">{formatDateTime(item.payment_deadline)}</InfoRow> : null}
               <InfoRow label="Waktu bayar">{formatDateTime(item.payment?.paid_at)}</InfoRow>
             </dl>
             {isCashPending && (
               <p className="mt-3 text-xs text-dashboard-muted">
                 Pelanggan memilih bayar di resepsionis. Catat pembayaran setelah uang diterima.
               </p>
+            )}
+          </section>
+
+          <section className="mt-6">
+            <h3 className="text-[12px] font-bold uppercase leading-[18px] tracking-[1px] text-dashboard-muted">Riwayat Status</h3>
+            {statusLogs.length > 0 ? (
+              <ol className="mt-[10px] space-y-3">
+                {[...statusLogs].reverse().map((log, index) => {
+                  const from = log.old_status ? RESERVATION_STATUS[log.old_status]?.label ?? log.old_status : null
+                  const to = RESERVATION_STATUS[log.new_status]?.label ?? log.new_status ?? '-'
+                  return (
+                    <li key={`${log.changed_at}-${log.new_status}-${index}`} className="border-b border-dashboard-line pb-3 last:border-b-0 last:pb-0">
+                      <p className="text-[12px] font-semibold leading-[18px] text-dashboard-ink">
+                        {from ? `${from} → ${to}` : to}
+                      </p>
+                      <p className="mt-1 text-[11px] leading-[16.5px] text-dashboard-muted">
+                        {formatDateTime(log.changed_at)} · {log.changed_by || 'Sistem'}
+                        {log.note ? ` · ${log.note}` : ''}
+                      </p>
+                    </li>
+                  )
+                })}
+              </ol>
+            ) : (
+              <p className="mt-[10px] text-[12px] leading-[18px] text-dashboard-muted">Belum ada riwayat status.</p>
             )}
           </section>
         </div>

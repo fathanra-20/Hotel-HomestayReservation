@@ -6,7 +6,7 @@ export default function PembayaranStatCards({ stats, loading }) {
   const items = [
     {
       id: 'total-pendapatan',
-      label: 'Total Pendapatan Simulasi',
+      label: 'Total Pendapatan Bulan Ini',
       value: loading ? '...' : formatRupiah(stats.totalPendapatan),
       hint: 'Dari pembayaran berstatus Lunas',
     },
@@ -17,16 +17,16 @@ export default function PembayaranStatCards({ stats, loading }) {
       hint: 'Pembayaran berhasil',
     },
     {
-      id: 'menunggu-pembayaran',
-      label: 'Menunggu Pembayaran',
-      value: loading ? '...' : String(stats.menungguPembayaran),
-      hint: 'Perlu dipantau',
-    },
-    {
       id: 'pembayaran-tunai',
       label: 'Pembayaran Tunai',
       value: loading ? '...' : String(stats.pembayaranTunai),
       hint: 'Dicatat di resepsionis',
+    },
+    {
+      id: 'pembayaran-dikembalikan',
+      label: 'Pembayaran Dikembalikan',
+      value: loading ? '...' : String(stats.pembayaranDikembalikan),
+      hint: 'Reservasi dibatalkan',
     },
   ]
 

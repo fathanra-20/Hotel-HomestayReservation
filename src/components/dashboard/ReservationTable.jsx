@@ -3,7 +3,7 @@ import StatusBadge from './StatusBadge'
 
 const GRID = 'grid grid-cols-[minmax(96px,1.1fr)_minmax(120px,1.3fr)_minmax(84px,.9fr)_minmax(104px,1fr)_minmax(132px,1.2fr)] items-center pl-[8px]'
 
-export default function ReservationTable({ rows, to }) {
+export default function ReservationTable({ rows, totalToday = rows.length, to }) {
   return (
     <section className="relative rounded-[24px] border border-dashboard-line bg-white">
       <div className="px-[23px] pt-[19px]">
@@ -62,7 +62,11 @@ export default function ReservationTable({ rows, to }) {
         </div>
 
         <p className="mt-[10px] mb-[18px] pl-[8px] text-sm font-normal leading-[21px] text-dashboard-muted">
-          Menampilkan {rows.length} dari 12 reservasi hari ini
+          {totalToday > 0
+            ? `Menampilkan ${rows.length} dari ${totalToday} reservasi hari ini`
+            : rows.length > 0
+              ? `Menampilkan ${rows.length} reservasi terbaru`
+              : 'Belum ada reservasi'}
         </p>
       </div>
     </section>

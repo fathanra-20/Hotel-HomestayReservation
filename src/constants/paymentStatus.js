@@ -9,6 +9,11 @@ export const PAYMENT_STATUS_OPTIONS = [
     label: 'Menunggu',
     badgeClass: 'bg-status-pending-bg text-status-pending-text',
   },
+  {
+    value: 'refunded',
+    label: 'Dikembalikan',
+    badgeClass: 'bg-status-cancelled-bg text-status-cancelled-text',
+  },
 ]
 
 export const PAYMENT_STATUS = PAYMENT_STATUS_OPTIONS.reduce((map, option) => {

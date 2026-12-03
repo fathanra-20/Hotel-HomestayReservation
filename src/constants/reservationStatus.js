@@ -3,16 +3,22 @@ export const RESERVATION_STATUS_OPTIONS = [
     value: 'pending',
     label: 'Menunggu',
     badgeClass: 'bg-status-pending-bg text-status-pending-text',
+    calendarLabel: 'Pending',
+    calendarClass: 'bg-warning/15 text-status-pending-text',
   },
   {
     value: 'confirmed',
     label: 'Dikonfirmasi',
     badgeClass: 'bg-status-checkin-bg text-status-checkin-text',
+    calendarLabel: 'Confirmed',
+    calendarClass: 'bg-dashboard-soft text-brand',
   },
   {
     value: 'checked_in',
     label: 'Check-in',
     badgeClass: 'bg-status-confirmed-bg text-status-confirmed-text',
+    calendarLabel: 'Checked-in',
+    calendarClass: 'bg-status-confirmed-bg text-status-confirmed-text',
   },
   {
     value: 'completed',

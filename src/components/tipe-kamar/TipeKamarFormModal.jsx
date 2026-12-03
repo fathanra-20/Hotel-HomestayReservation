@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
-import { listFasilitas } from '../../services/fasilitasService'
+
+const MAX_IMAGE_SIZE = 2 * 1024 * 1024
+const ALLOWED_TYPES = ['image/jpeg', 'image/png']
 
 const EMPTY_FORM = {
   tipeKamar: '',
-  jumlahKamar: '',
   hargaPermalam: '',
+  description: '',
+  capacity: '',
+  image: '',
   fasilitas: [],
 }
 
@@ -15,15 +19,16 @@ function formatRupiah(value) {
 
 function validate(values) {
   const errors = {}
-  if (!values.tipeKamar) errors.tipeKamar = 'Tipe kamar wajib dipilih.'
-  if (!values.jumlahKamar || Number(values.jumlahKamar) <= 0) errors.jumlahKamar = 'Jumlah kamar harus lebih dari 0.'
+  if (!values.tipeKamar) errors.tipeKamar = 'Tipe kamar wajib diisi.'
   if (!values.hargaPermalam || Number(values.hargaPermalam) <= 0) errors.hargaPermalam = 'Harga harus lebih dari 0.'
+  if (!values.capacity || Number(values.capacity) <= 0) errors.capacity = 'Kapasitas tamu harus lebih dari 0.'
   return errors
 }
 
 export default function TipeKamarFormModal({ open, initial, onClose, onSubmit }) {
   const [values, setValues] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState({})
+  const [imageError, setImageError] = useState('')
 
   useEffect(() => {
     if (open) {
@@ -34,35 +39,48 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
               ...initial,
               fasilitas: initial.fasilitas ?? [],
               hargaPermalam: initial.hargaPermalam != null ? String(initial.hargaPermalam) : '',
+              capacity: initial.capacity != null ? String(initial.capacity) : '',
+              description: initial.description ?? '',
+              image: initial.image ?? '',
             }
           : EMPTY_FORM,
       )
       setErrors({})
+      setImageError('')
     }
   }, [open, initial])
 
   if (!open) return null
-
-  const fasilitasOptions = listFasilitas().map((item) => item.name)
 
   function update(field, value) {
     setValues((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: '' }))
   }
 
-  function toggleFacility(item) {
-    setValues((current) => ({
-      ...current,
-      fasilitas: current.fasilitas.includes(item)
-        ? current.fasilitas.filter((facility) => facility !== item)
-        : [...current.fasilitas, item],
-    }))
+  function handleImageChange(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setImageError('')
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setImageError('Format foto harus JPG atau PNG.')
+      return
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      setImageError('Ukuran foto maksimal 2 MB.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      setValues((current) => ({ ...current, image: String(reader.result ?? '') }))
+    }
+    reader.readAsDataURL(file)
   }
 
   function submit(event) {
     event.preventDefault()
     const nextErrors = validate(values)
-    if (Object.keys(nextErrors).length > 0) {
+    if (Object.keys(nextErrors).length > 0 || imageError) {
       setErrors(nextErrors)
       return
     }
@@ -104,19 +122,32 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
             </label>
 
             <label className="grid gap-1">
-              <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Jumlah Kamar</span>
+              <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Kapasitas (Tamu)</span>
               <input
                 type="number"
                 inputMode="numeric"
                 min="1"
                 step="1"
-                placeholder="Contoh: 10"
-                value={values.jumlahKamar}
-                onChange={(event) => update('jumlahKamar', event.target.value.replace(/\D/g, ''))}
+                placeholder="Contoh: 2"
+                value={values.capacity}
+                onChange={(event) => update('capacity', event.target.value.replace(/\D/g, ''))}
                 className={inputClass}
               />
-              {errors.jumlahKamar && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{errors.jumlahKamar}</span>}
+              {errors.capacity && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{errors.capacity}</span>}
             </label>
+
+            {initial && (
+              <label className="grid gap-1">
+                <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Jumlah Kamar</span>
+                <input
+                  type="number"
+                  value={initial.jumlahKamar ?? 0}
+                  readOnly
+                  disabled
+                  className={`${inputClass} bg-dashboard-soft cursor-not-allowed`}
+                />
+              </label>
+            )}
 
             <label className="grid gap-1 sm:col-span-2">
               <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Harga Permalam</span>
@@ -133,34 +164,38 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
               </div>
               {errors.hargaPermalam && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{errors.hargaPermalam}</span>}
             </label>
+
+            <label className="grid gap-1 sm:col-span-2">
+              <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Deskripsi</span>
+              <textarea
+                rows="3"
+                placeholder="Deskripsi singkat tipe kamar"
+                value={values.description}
+                onChange={(event) => update('description', event.target.value)}
+                className="w-full rounded-[12px] border border-slate-200 px-[14px] py-[10px] text-[13px] leading-[19.5px] text-dashboard-ink placeholder:text-dashboard-muted/70 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+              />
+            </label>
+
+            <div className="mt-4 grid gap-2 sm:col-span-2">
+              <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Foto tipe kamar</span>
+              <label className="flex cursor-pointer items-center justify-center rounded-[12px] border border-dashed border-slate-200 px-4 py-6 text-[12px] text-dashboard-muted transition hover:bg-dashboard-soft">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png"
+                  onChange={handleImageChange}
+                  className="hidden"
+                />
+                {values.image ? 'Ganti foto' : 'Upload foto (JPG/PNG, maks. 2 MB)'}
+              </label>
+              {imageError && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{imageError}</span>}
+              {values.image && (
+                <div className="mt-2 overflow-hidden rounded-[12px] border border-dashboard-line">
+                  <img src={values.image} alt="Preview foto tipe kamar" className="h-40 w-full object-cover" />
+                </div>
+              )}
+            </div>
           </div>
 
-          <fieldset className="mt-4 grid gap-2">
-            <legend className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Fasilitas</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {fasilitasOptions.map((facility) => {
-                const checked = values.fasilitas.includes(facility)
-                return (
-                  <label
-                    key={facility}
-                    className={`flex items-center gap-2 rounded-[10px] border px-[10px] py-[8px] text-[12px] leading-[18px] transition ${
-                      checked
-                        ? 'border-blue-400 bg-blue-50/60 text-dashboard-ink'
-                        : 'border-slate-200 text-dashboard-ink hover:bg-dashboard-soft'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleFacility(facility)}
-                      className="h-4 w-4 rounded border-slate-200 text-blue-600 focus:ring-blue-500/30"
-                    />
-                    {facility}
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
         </div>
 
         <div className="shrink-0 flex justify-end gap-3 border-t border-slate-200 px-6 py-4">

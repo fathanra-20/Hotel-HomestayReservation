@@ -40,7 +40,7 @@ export default function PembayaranTable({ rows, loading }) {
       <div className="px-[23px] pt-[19px]">
         <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Pembayaran</h2>
         <p className="mt-[2px] text-sm font-normal leading-[16.5px] text-dashboard-muted">
-          Daftar pembayaran simulasi terbaru. Data hanya ditampilkan dan tidak dapat diubah di sini.
+          Daftar pembayaran terbaru. Data hanya ditampilkan dan tidak dapat diubah di sini.
         </p>
       </div>
 
@@ -96,7 +96,11 @@ export default function PembayaranTable({ rows, loading }) {
                       <PembayaranStatusBadge status={row.status} />
                     </td>
                     <td className={`${CELL} whitespace-nowrap tabular-nums text-[12px] text-dashboard-ink`}>
-                      {row.status === 'pending' ? 'Bayar Di Resepsionis' : formatDateTimeNumeric(row.paid_at)}
+                      {row.status === 'pending'
+                        ? 'Bayar Di Resepsionis'
+                        : row.status === 'refunded'
+                          ? 'Dana Dikembalikan'
+                          : formatDateTimeNumeric(row.paid_at)}
                     </td>
                   </tr>
                 ))
