@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-dashboard-page text-dashboard-ink antialiased;
+  }
+}
+
+@layer utilities {
+  .bg-surface-field {
+    @apply bg-white;
+  }
+
+  .bg-surface-track {
+    @apply bg-slate-100;
+  }
+
+  .text-danger {
+    @apply text-status-cancelled-text;
+  }
+
+  .border-danger {
+    @apply border-status-cancelled-text;
+  }
+}
