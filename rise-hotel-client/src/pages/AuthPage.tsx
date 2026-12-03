@@ -1,0 +1,311 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, User as UserIcon, Phone, Star } from 'lucide-react';
+import { Navbar } from '../components/Navbar';
+import { Footer } from '../components/Footer';
+import { Button } from '../components/Button';
+import { useAuth } from '../context/AuthContext';
+
+export const AuthPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'register' ? 'register' : 'login';
+  const [mode, setMode] = useState<'login' | 'register'>(initialTab);
+
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+  const [error, setError] = useState('');
+
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setMode(searchParams.get('tab') === 'register' ? 'register' : 'login');
+    setError('');
+  }, [searchParams]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    if (!email.trim() || !password.trim()) {
+      setError('Mohon lengkapi alamat email dan kata sandi Anda.');
+      return;
+    }
+    if (mode === 'register' && (!name.trim() || !phone.trim())) {
+      setError('Mohon lengkapi nama lengkap dan nomor telepon untuk pendaftaran.');
+      return;
+    }
+
+    login(email.trim(), mode === 'register' ? name.trim() : undefined, phone.trim() || undefined);
+    navigate('/rooms');
+  };
+
+  const handleGoogleLogin = () => {
+    login('tamu.rise@gmail.com', 'Nadira Kusuma', '+62 812-8899-1122');
+    navigate('/rooms');
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#FDFBF7]">
+      <Navbar minimal />
+
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="w-full max-w-5xl bg-white border border-[#EAE2D6] rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Panel (#4A2E1B) */}
+          <div className="lg:col-span-6 bg-[#4A2E1B] text-[#FDFBF7] p-8 sm:p-12 flex flex-col justify-between relative overflow-hidden">
+            <div className="relative z-10 space-y-5 mt-4">
+              <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight">
+                Permudah reservasi dan nikmati liburan impian Anda bersama{' '}
+                <span className="italic text-[#C5A059] font-normal">Rise Hotel</span> secara
+                instan!
+              </h1>
+              <p className="text-xs sm:text-sm text-[#EFE8DC]/85 leading-relaxed">
+                Akses kamar suite eksklusif, vila privat, dan penawaran terbaik dalam satu sentuhan
+                mudah.
+              </p>
+            </div>
+
+            {/* Trust Badge */}
+            <div className="relative z-10 mt-10 bg-[#5C3B24]/80 border border-[#9B6B43]/40 rounded-2xl p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="flex -space-x-2">
+                  {[
+                    { initials: 'AD', bg: 'bg-[#F5EFE6] text-[#4A2E1B]' },
+                    { initials: 'RN', bg: 'bg-[#E8D5B7] text-[#4A2E1B]' },
+                    { initials: 'SK', bg: 'bg-[#C5A059] text-[#4A2E1B]' },
+                  ].map((av) => (
+                    <span
+                      key={av.initials}
+                      className={`w-8 h-8 rounded-full ${av.bg} border-2 border-[#4A2E1B] flex items-center justify-center text-[10px] font-bold`}
+                    >
+                      {av.initials}
+                    </span>
+                  ))}
+                </div>
+                <div>
+                  <div className="flex items-center gap-1 text-xs font-bold text-[#FDFBF7]">
+                    <Star className="w-3.5 h-3.5 fill-[#C5A059] text-[#C5A059]" />
+                    <span>4.9 / 5</span>
+                  </div>
+                  <p className="text-[11px] text-[#EFE8DC]/80">50.000+ Tamu Terverifikasi</p>
+                </div>
+              </div>
+
+              <span className="px-2.5 py-1 rounded-md bg-[#C5A059] text-[#4A2E1B] text-[10px] font-bold tracking-wider uppercase shrink-0">
+                RESMI 100%
+              </span>
+            </div>
+          </div>
+
+          {/* Right Form Panel */}
+          <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center bg-white">
+            <div className="max-w-md mx-auto w-full space-y-6">
+              <div>
+                <p className="text-[10px] font-bold tracking-[0.22em] uppercase text-[#C5A059]">
+                  RISE HOTEL &amp; SANCTUARY
+                </p>
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#4A2E1B] mt-1">
+                  {mode === 'login' ? 'Hai, selamat datang kembali!' : 'Buat akun Rise Sanctuary'}
+                </h2>
+              </div>
+
+              {/* Tab Switcher */}
+              <div className="grid grid-cols-2 p-1 rounded-xl bg-[#F5EFE6] border border-[#EAE2D6]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setError('');
+                  }}
+                  className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    mode === 'login'
+                      ? 'bg-white text-[#4A2E1B] shadow-sm'
+                      : 'text-[#7A5E4B] hover:text-[#4A2E1B]'
+                  }`}
+                >
+                  Masuk
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('register');
+                    setError('');
+                  }}
+                  className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    mode === 'register'
+                      ? 'bg-white text-[#4A2E1B] shadow-sm'
+                      : 'text-[#7A5E4B] hover:text-[#4A2E1B]'
+                  }`}
+                >
+                  Daftar Baru
+                </button>
+              </div>
+
+              {/* Google Login Simulation */}
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6] hover:border-[#9B6B43] hover:bg-[#F7F3EC] transition-colors flex items-center justify-center gap-2.5 text-xs font-semibold text-[#4A2E1B] cursor-pointer"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#EA4335"
+                    d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z"
+                  />
+                </svg>
+                {mode === 'login' ? 'Masuk cepat dengan Google' : 'Daftar cepat dengan Google'}
+              </button>
+
+              <div className="relative flex items-center justify-center">
+                <div className="border-t border-[#EAE2D6] w-full" />
+                <span className="bg-white px-3 text-[10px] font-bold tracking-widest uppercase text-[#9B6B43] shrink-0">
+                  ATAU GUNAKAN SUREL
+                </span>
+                <div className="border-t border-[#EAE2D6] w-full" />
+              </div>
+
+              {error && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {mode === 'register' && (
+                  <>
+                    <div>
+                      <label className="block text-[10px] font-bold tracking-wider uppercase text-[#4A2E1B] mb-1.5">
+                        Nama Lengkap
+                      </label>
+                      <div className="relative">
+                        <UserIcon className="w-4 h-4 text-[#9B6B43] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          placeholder="Nama sesuai kartu identitas"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F3EC]/70 border border-[#EAE2D6] text-xs sm:text-sm text-[#4A2E1B] placeholder:text-[#9B6B43]/60 focus:outline-none focus:border-[#9B6B43]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-bold tracking-wider uppercase text-[#4A2E1B] mb-1.5">
+                        Nomor Telepon / WhatsApp
+                      </label>
+                      <div className="relative">
+                        <Phone className="w-4 h-4 text-[#9B6B43] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="tel"
+                          placeholder="+62 812-xxxx-xxxx"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F3EC]/70 border border-[#EAE2D6] text-xs sm:text-sm text-[#4A2E1B] placeholder:text-[#9B6B43]/60 focus:outline-none focus:border-[#9B6B43]"
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                <div>
+                  <label className="block text-[10px] font-bold tracking-wider uppercase text-[#4A2E1B] mb-1.5">
+                    Alamat Email
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-[#9B6B43] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      placeholder="nama@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F3EC]/70 border border-[#EAE2D6] text-xs sm:text-sm text-[#4A2E1B] placeholder:text-[#9B6B43]/60 focus:outline-none focus:border-[#9B6B43]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold tracking-wider uppercase text-[#4A2E1B] mb-1.5">
+                    Kata Sandi
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-[#9B6B43] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Masukkan kata sandi Anda"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#F7F3EC]/70 border border-[#EAE2D6] text-xs sm:text-sm text-[#4A2E1B] placeholder:text-[#9B6B43]/60 focus:outline-none focus:border-[#9B6B43]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9B6B43] hover:text-[#4A2E1B] cursor-pointer"
+                      aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                {mode === 'login' && (
+                  <div className="flex items-center justify-between text-xs">
+                    <label className="flex items-center gap-2 text-[#7A5E4B] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="rounded border-[#D8CCBC] accent-[#4A2E1B]"
+                      />
+                      Ingat perangkat ini
+                    </label>
+                    <button
+                      type="button"
+                      className="font-semibold text-[#9B6B43] hover:text-[#4A2E1B] cursor-pointer"
+                    >
+                      Lupa kata sandi?
+                    </button>
+                  </div>
+                )}
+
+                <Button type="submit" variant="primary" size="lg" fullWidth className="mt-2">
+                  {mode === 'login' ? 'Masuk ke Akun' : 'Daftar Sekarang'}
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </form>
+
+              <p className="text-[11px] text-center text-[#9B6B43] leading-relaxed">
+                Dengan melanjutkan, Anda menyetujui{' '}
+                <a href="#syarat" className="underline hover:text-[#4A2E1B]">
+                  Syarat &amp; Ketentuan
+                </a>{' '}
+                serta{' '}
+                <a href="#privasi" className="underline hover:text-[#4A2E1B]">
+                  Kebijakan Privasi
+                </a>{' '}
+                Rise Hotel.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
