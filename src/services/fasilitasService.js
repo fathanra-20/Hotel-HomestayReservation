@@ -1,4 +1,5 @@
 import { storage } from './storage'
+import { DEMO_FACILITIES } from '../mock/demoMasterData'
 import {
   listTipeKamar,
   removeFasilitasFromTipeKamar,
@@ -7,16 +8,17 @@ import {
 } from './tipeKamarService'
 
 const STORAGE_KEY = 'fasilitas'
+const ICON_MIGRATION_KEY = 'fasilitasIconDemoVersion'
+const ICON_MIGRATION_VERSION = 'rise-facility-icons-v1'
 
-const SEED_DATA = [
-  { id: 'FS-001', name: 'AC', icon: 'ac' },
-  { id: 'FS-002', name: 'TV', icon: 'tv' },
-  { id: 'FS-003', name: 'Water Heater', icon: 'water-heater' },
-  { id: 'FS-004', name: 'Balkon', icon: 'balcony' },
-  { id: 'FS-005', name: 'WiFi', icon: 'wifi' },
-  { id: 'FS-006', name: 'PlayStation 5', icon: 'gamepad' },
-  { id: 'FS-007', name: 'Mini Bar', icon: 'minibar' },
-]
+const SEED_DATA = DEMO_FACILITIES
+const FACILITY_ICON_MIGRATIONS = new Map([
+  ['FS-1796310964220', { name: 'Ocean View', from: 'pool', to: 'ocean-view' }],
+  ['FS-1796310220159', { name: 'Audio Ambient', from: 'tv', to: 'audio' }],
+  ['FS-1796310204894', { name: 'Espresso & Tea', from: 'breakfast', to: 'coffee' }],
+  ['FS-1796310167465', { name: 'Bathtub Marmer Travertine', from: 'spa', to: 'bathtub' }],
+  ['FS-1796310140347', { name: 'Butler Privat', from: 'minibar', to: 'butler' }],
+])
 
 // FE contract-ready shape for ERD FACILITIES (id, name, icon). ROOM_TYPE_FACILITIES
 // mock uses tipeKamar.fasilitas names; pivot-ready mapping exported by tipeKamarService.getRoomTypeFacilityRelations().
@@ -31,12 +33,29 @@ function hasValidSchema(data) {
   return Array.isArray(data)
 }
 
+function migrateDemoFacilityIcons(data) {
+  if (storage.get(ICON_MIGRATION_KEY) === ICON_MIGRATION_VERSION) return data
+
+  let changed = false
+  const next = data.map((item) => {
+    const migration = FACILITY_ICON_MIGRATIONS.get(item?.id)
+    if (!migration || item.name !== migration.name || item.icon !== migration.from) return item
+    changed = true
+    return { ...item, icon: migration.to }
+  })
+  if (changed) writeData(next)
+  storage.set(ICON_MIGRATION_KEY, ICON_MIGRATION_VERSION)
+  return next
+}
+
 function readData() {
-  const data = storage.get(STORAGE_KEY)
+  let data = storage.get(STORAGE_KEY)
   if (!hasValidSchema(data)) {
     storage.set(STORAGE_KEY, SEED_DATA)
-    return SEED_DATA
+    data = SEED_DATA
   }
+
+  data = migrateDemoFacilityIcons(data)
 
   const seenIds = new Set()
   const seenNames = new Set()
@@ -53,7 +72,8 @@ function readData() {
     next.push({ ...normalized, id })
   })
 
-  const result = next.length > 0 ? next : SEED_DATA
+  // An empty stored list is intentional; recover seeds only if stored entries were unusable.
+  const result = data.length > 0 && next.length === 0 ? SEED_DATA : next
   if (JSON.stringify(result) !== JSON.stringify(data)) {
     writeData(result)
   }
@@ -67,10 +87,6 @@ function writeData(data) {
 function isDuplicateName(name, excludeId) {
   const normalized = String(name).trim().toLowerCase()
   return readData().some((item) => item.name.toLowerCase() === normalized && item.id !== excludeId)
-}
-
-export function countRoomTypes(name) {
-  return listTipeKamar().filter((item) => item.fasilitas.includes(name)).length
 }
 
 function withRoomTypes(item, tipeKamar) {
@@ -87,16 +103,6 @@ function withRoomTypes(item, tipeKamar) {
 export function listFasilitas() {
   const tipeKamar = listTipeKamar()
   return readData().map((item) => withRoomTypes(item, tipeKamar))
-}
-
-export function getFasilitasById(id) {
-  const item = readData().find((entry) => entry.id === id)
-  if (!item) return null
-  return withRoomTypes(item, listTipeKamar())
-}
-
-export function isNamaFasilitasTaken(name, excludeId) {
-  return isDuplicateName(name, excludeId)
 }
 
 export function createFasilitas(payload) {

@@ -4,28 +4,21 @@
 
 @layer base {
   html {
-    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   }
 
   body {
-    @apply bg-dashboard-page text-dashboard-ink antialiased;
+    @apply bg-surface-page text-ink antialiased;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    @apply outline-none ring-2 ring-brand/40;
   }
 }
 
 @layer utilities {
-  .bg-surface-field {
-    @apply bg-white;
-  }
-
   .bg-surface-track {
-    @apply bg-slate-100;
-  }
-
-  .text-danger {
-    @apply text-status-cancelled-text;
-  }
-
-  .border-danger {
-    @apply border-status-cancelled-text;
+    @apply bg-brand-soft;
   }
 }

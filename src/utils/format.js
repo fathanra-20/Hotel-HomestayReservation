@@ -4,12 +4,6 @@ const money = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 0,
 })
 
-const dateFormatter = new Intl.DateTimeFormat('id-ID', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-})
-
 const dateTimeFormatter = new Intl.DateTimeFormat('id-ID', {
   day: '2-digit',
   month: 'short',
@@ -18,22 +12,8 @@ const dateTimeFormatter = new Intl.DateTimeFormat('id-ID', {
   minute: '2-digit',
 })
 
-function parseDate(value) {
-  if (!value) return null
-  const [year, month, day] = String(value).slice(0, 10).split('-').map(Number)
-  if (!year || !month || !day) return null
-  return { date: new Date(year, month - 1, day), year }
-}
-
 export function formatRupiah(value) {
   return money.format(Number(value) || 0)
-}
-
-export function formatDate(value) {
-  if (!value) return '-'
-  const parsed = parseDate(value)
-  if (!parsed) return String(value)
-  return dateFormatter.format(parsed.date)
 }
 
 export function formatDateTime(value) {

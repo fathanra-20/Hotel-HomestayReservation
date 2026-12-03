@@ -1,26 +1,16 @@
 import { storage } from './storage'
 import { listTipeKamar } from './tipeKamarService'
+import { DEMO_ROOMS } from '../mock/demoMasterData'
 
 const STORAGE_KEY = 'kamar'
 
-const SEED_DATA = [
-  { id: 'KM-001', name: 'Kamar 101', nomorKamar: '101', room_type_id: 'TK-001', tipeKamar: 'Deluxe', hargaPermalam: 750000, status: 'Aktif', foto: '', reservasiAktif: false },
-  { id: 'KM-002', name: 'Kamar 102', nomorKamar: '102', room_type_id: 'TK-001', tipeKamar: 'Deluxe', hargaPermalam: 750000, status: 'Maintenance', foto: '', reservasiAktif: false },
-  { id: 'KM-003', name: 'Kamar 105', nomorKamar: '105', room_type_id: 'TK-002', tipeKamar: 'Superior', hargaPermalam: 550000, status: 'Aktif', foto: '', reservasiAktif: true },
-  { id: 'KM-004', name: 'Kamar 201', nomorKamar: '201', room_type_id: 'TK-003', tipeKamar: 'Suite', hargaPermalam: 1200000, status: 'Aktif', foto: '', reservasiAktif: false },
-  { id: 'KM-005', name: 'Kamar 203', nomorKamar: '203', room_type_id: 'TK-001', tipeKamar: 'Deluxe', hargaPermalam: 750000, status: 'Aktif', foto: '', reservasiAktif: true },
-  { id: 'KM-006', name: 'Kamar 301', nomorKamar: '301', room_type_id: 'TK-003', tipeKamar: 'Suite', hargaPermalam: 1200000, status: 'Maintenance', foto: '', reservasiAktif: false },
-  { id: 'KM-007', name: 'Kamar 106', nomorKamar: '106', room_type_id: 'TK-002', tipeKamar: 'Superior', hargaPermalam: 550000, status: 'Aktif', foto: '', reservasiAktif: false },
-  { id: 'KM-008', name: 'Kamar 107', nomorKamar: '107', room_type_id: 'TK-004', tipeKamar: 'Regular', hargaPermalam: 400000, status: 'Aktif', foto: '', reservasiAktif: false },
-]
+const SEED_DATA = DEMO_ROOMS
 
 // FE status values; mapped for future ERD/backend ENUM alignment.
 export const KAMAR_STATUS_OPTIONS = [
   { value: 'Aktif', label: 'Aktif' },
   { value: 'Maintenance', label: 'Maintenance' },
 ]
-
-export const KAMAR_STATUS_VALUES = KAMAR_STATUS_OPTIONS.map((option) => option.value)
 
 function normalizeStatus(status) {
   const value = String(status ?? '').trim().toLowerCase()
@@ -125,10 +115,6 @@ function isDuplicateNomor(nomor, excludeId) {
 
 export function listKamar() {
   return readData()
-}
-
-export function getKamarById(id) {
-  return readData().find((item) => item.id === id) ?? null
 }
 
 export function createKamar(payload) {

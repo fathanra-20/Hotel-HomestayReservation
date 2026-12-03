@@ -41,11 +41,11 @@ export default function FilterSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="h-10 w-full cursor-pointer rounded-full border border-dashboard-line bg-surface-field px-3 pr-10 text-center text-sm font-medium text-slate-900 shadow-sm transition hover:border-brand/40 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand/40"
+        className="h-10 w-full cursor-pointer rounded-md border border-line bg-surface-field px-3 pr-10 text-center text-sm font-medium text-ink transition hover:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/40"
       >
         <span className="block truncate">{selected?.label ?? 'Semua'}</span>
       </button>
-      <span className={`pointer-events-none absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full bg-slate-100 text-slate-500 transition ${open ? 'rotate-180' : ''}`}>
+      <span className={`pointer-events-none absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md bg-brand-soft text-brand transition ${open ? 'rotate-180' : ''}`}>
         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -54,7 +54,7 @@ export default function FilterSelect({
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 z-50 mt-2 max-h-64 w-full min-w-[150px] overflow-y-auto rounded-[14px] border border-dashboard-line bg-white p-1.5 shadow-[0_12px_32px_rgba(20,27,43,0.16)]"
+          className="absolute left-0 z-50 mt-2 max-h-64 w-full min-w-[150px] overflow-y-auto rounded-md border border-line bg-surface p-1.5 shadow-lg"
         >
           {options.map((option) => {
             const selectedOption = option.value === value
@@ -65,10 +65,10 @@ export default function FilterSelect({
                 role="option"
                 aria-selected={selectedOption}
                 onClick={() => choose(option)}
-                className={`flex h-10 w-full items-center justify-between rounded-[10px] px-3 text-sm transition ${
+                className={`flex h-10 w-full items-center justify-between rounded-md px-3 text-sm transition ${
                   selectedOption
-                    ? 'bg-dashboard-soft font-semibold text-brand'
-                    : 'font-medium text-dashboard-ink hover:bg-slate-50'
+                    ? 'bg-brand-soft font-semibold text-brand'
+                    : 'font-medium text-ink hover:bg-surface-page'
                 }`}
               >
                 <span className="truncate">{option.label}</span>

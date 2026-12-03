@@ -211,19 +211,19 @@ export default function DashboardPage() {
       <section>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-[30px] font-bold leading-[45px] text-dashboard-ink">Dashboard</h1>
+            <h1 className="font-display text-[30px] font-bold leading-[45px] text-dashboard-ink">Dashboard</h1>
             <p className="mt-[4px] text-[14px] font-normal leading-[21px] text-dashboard-muted">
               Pantau reservasi dan kelola operasional dalam satu tempat.
             </p>
           </div>
-          <div className="flex h-10 w-fit shrink-0 items-center rounded-full bg-white px-[22px]">
+          <div className="flex h-10 w-fit shrink-0 items-center rounded-md bg-white px-[22px]">
             <span className="text-[13px] font-semibold leading-[19.5px] text-dashboard-muted">
               {formattedDate}
             </span>
           </div>
         </div>
 
-        <div className="mt-[18px] flex h-[64px] items-start justify-between rounded-[20px] bg-dashboard-soft pl-5 pr-4 pt-[11px]">
+        <div className="mt-[18px] flex h-[64px] items-start justify-between rounded-2xl bg-dashboard-soft pl-5 pr-4 pt-[11px]">
           <div>
             <p className="text-[14px] font-bold leading-[21px] text-dashboard-deep">
               Selamat Datang Kembali!
@@ -245,7 +245,7 @@ export default function DashboardPage() {
       </section>
 
       <section className="mt-7" aria-label="Akses cepat">
-        <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Akses Cepat</h2>
+        <h2 className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">Akses Cepat</h2>
         <p className="mt-[3px] text-[12px] font-normal leading-[18px] text-dashboard-muted">
           Kelola seluruh kebutuhan properti Anda.
         </p>

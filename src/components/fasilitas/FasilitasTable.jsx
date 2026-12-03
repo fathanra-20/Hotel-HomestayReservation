@@ -8,8 +8,8 @@ function TipeKamarCell({ row, onManage }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <span
-        className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
-          count > 0 ? 'bg-slate-100 text-slate-700' : 'bg-slate-100 text-slate-400'
+        className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
+          count > 0 ? 'bg-surface-field text-ink' : 'bg-surface-field text-muted'
         }`}
       >
         {count} tipe kamar
@@ -17,7 +17,7 @@ function TipeKamarCell({ row, onManage }) {
       {roomTypes.map((item) => (
         <span
           key={item.id}
-          className="rounded-full bg-blue-50 px-2.5 py-1 text-xs text-blue-700 whitespace-nowrap"
+          className="rounded-md bg-brand-soft px-2.5 py-1 text-xs text-brand whitespace-nowrap"
         >
           {item.name}
         </span>
@@ -26,7 +26,7 @@ function TipeKamarCell({ row, onManage }) {
         type="button"
         onClick={() => onManage(row)}
         aria-label={`Atur tipe kamar untuk ${row.name}`}
-        className="rounded-full border border-blue-200 px-2.5 py-1 text-xs font-medium text-blue-600 whitespace-nowrap transition hover:bg-blue-50"
+        className="rounded-md border border-brand/40 px-2.5 py-1 text-xs font-medium text-brand whitespace-nowrap transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40"
       >
         + Atur
       </button>
@@ -37,9 +37,9 @@ function TipeKamarCell({ row, onManage }) {
 export default function FasilitasTable({ rows, loading, startIndex = 0, onEdit, onDelete, onManageRoomTypes = () => {} }) {
   if (loading) {
     return (
-      <section className="rounded-[24px] border border-dashboard-line bg-white">
+      <section className="rounded-2xl border border-dashboard-line bg-white">
         <div className="px-[23px] pt-[19px]">
-          <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Fasilitas</h2>
+          <h2 className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Fasilitas</h2>
           <p className="mt-[2px] text-sm font-normal leading-[16.5px] text-dashboard-muted">
             Kelola fasilitas yang tersedia pada properti.
           </p>
@@ -50,31 +50,31 @@ export default function FasilitasTable({ rows, loading, startIndex = 0, onEdit, 
             <table className="w-full table-fixed border-separate border-spacing-0 text-sm leading-[16.5px]">
               <thead>
                 <tr className="h-[34px] text-sm font-semibold leading-[16.5px] text-dashboard-muted">
-                  <th className="w-[7%] rounded-l-[10px] bg-dashboard-soft px-[8px] py-[10px] text-left">No</th>
+                  <th className="w-[7%] rounded-l-md bg-dashboard-soft px-[8px] py-[10px] text-left">No</th>
                   <th className="w-[10%] bg-dashboard-soft px-[8px] py-[10px] text-left">Ikon</th>
                   <th className="w-[23%] bg-dashboard-soft px-[8px] py-[10px] text-left">Nama Fasilitas</th>
                   <th className="w-[42%] bg-dashboard-soft px-[8px] py-[10px] text-left">Jumlah Tipe Kamar</th>
-                  <th className="w-[18%] rounded-r-[10px] bg-dashboard-soft px-[8px] py-[10px] text-center">Aksi</th>
+                  <th className="w-[18%] rounded-r-md bg-dashboard-soft px-[8px] py-[10px] text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody className="text-sm leading-[16.5px]">
                 {Array.from({ length: 5 }).map((_, index) => (
                   <tr key={index} className="h-[56px] border-b border-dashboard-line">
                     <td className="px-[8px] py-[8px]"><Skeleton className="h-4 w-6" /></td>
-                    <td className="px-[8px] py-[8px]"><Skeleton className="h-10 w-10 rounded-[12px]" /></td>
+                    <td className="px-[8px] py-[8px]"><Skeleton className="h-10 w-10 rounded-md" /></td>
                     <td className="px-[8px] py-[8px]"><Skeleton className="h-4 w-32" /></td>
                     <td className="px-[8px] py-[8px]">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <Skeleton className="h-6 w-20 rounded-full" />
-                        <Skeleton className="h-6 w-16 rounded-full" />
-                        <Skeleton className="h-6 w-16 rounded-full" />
-                        <Skeleton className="h-6 w-14 rounded-full" />
+                        <Skeleton className="h-6 w-20 rounded-md" />
+                        <Skeleton className="h-6 w-16 rounded-md" />
+                        <Skeleton className="h-6 w-16 rounded-md" />
+                        <Skeleton className="h-6 w-14 rounded-md" />
                       </div>
                     </td>
                     <td className="px-[8px] py-[8px]">
                       <div className="flex justify-center gap-2">
-                        <Skeleton className="h-8 w-14 rounded-full" />
-                        <Skeleton className="h-8 w-16 rounded-full" />
+                        <Skeleton className="h-8 w-14 rounded-md" />
+                        <Skeleton className="h-8 w-16 rounded-md" />
                       </div>
                     </td>
                   </tr>
@@ -86,19 +86,19 @@ export default function FasilitasTable({ rows, loading, startIndex = 0, onEdit, 
 
         <div className="space-y-[10px] px-[23px] pb-[18px] md:hidden">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="rounded-[18px] border border-dashboard-line bg-white p-4">
+            <div key={index} className="rounded-2xl border border-dashboard-line bg-white p-4">
               <div className="flex gap-3">
-                <Skeleton className="h-12 w-12 rounded-[12px]" />
+                <Skeleton className="h-12 w-12 rounded-md" />
                 <div className="flex-1 space-y-2">
                   <Skeleton className="h-4 w-32" />
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <Skeleton className="h-6 w-20 rounded-full" />
-                    <Skeleton className="h-6 w-16 rounded-full" />
-                    <Skeleton className="h-6 w-14 rounded-full" />
+                    <Skeleton className="h-6 w-20 rounded-md" />
+                    <Skeleton className="h-6 w-16 rounded-md" />
+                    <Skeleton className="h-6 w-14 rounded-md" />
                   </div>
                   <div className="flex gap-2 pt-1">
-                    <Skeleton className="h-8 w-14 rounded-full" />
-                    <Skeleton className="h-8 w-16 rounded-full" />
+                    <Skeleton className="h-8 w-14 rounded-md" />
+                    <Skeleton className="h-8 w-16 rounded-md" />
                   </div>
                 </div>
               </div>
@@ -113,9 +113,9 @@ export default function FasilitasTable({ rows, loading, startIndex = 0, onEdit, 
 
   if (rows.length === 0) {
     return (
-      <section className="rounded-[24px] border border-dashboard-line bg-white">
+      <section className="rounded-2xl border border-dashboard-line bg-white">
         <div className="px-[23px] pt-[19px]">
-          <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Fasilitas</h2>
+          <h2 className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Fasilitas</h2>
           <p className="mt-[2px] text-sm font-normal leading-[16.5px] text-dashboard-muted">
             Kelola fasilitas yang tersedia pada properti.
           </p>
@@ -128,9 +128,9 @@ export default function FasilitasTable({ rows, loading, startIndex = 0, onEdit, 
   }
 
   return (
-    <section className="rounded-[24px] border border-dashboard-line bg-white">
+    <section className="rounded-2xl border border-dashboard-line bg-white">
       <div className="px-[23px] pt-[19px]">
-        <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Fasilitas</h2>
+        <h2 className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Fasilitas</h2>
         <p className="mt-[2px] text-sm font-normal leading-[16.5px] text-dashboard-muted">
           Kelola fasilitas yang tersedia pada properti.
         </p>
@@ -141,11 +141,11 @@ export default function FasilitasTable({ rows, loading, startIndex = 0, onEdit, 
           <table className="w-full table-fixed border-separate border-spacing-0 text-sm leading-[16.5px]">
             <thead>
               <tr className="h-[34px] text-sm font-semibold leading-[16.5px] text-dashboard-muted">
-                <th className="w-[7%] rounded-l-[10px] bg-dashboard-soft px-[8px] py-[10px] text-left">No</th>
+                <th className="w-[7%] rounded-l-md bg-dashboard-soft px-[8px] py-[10px] text-left">No</th>
                 <th className="w-[10%] bg-dashboard-soft px-[8px] py-[10px] text-left">Ikon</th>
                 <th className="w-[23%] bg-dashboard-soft px-[8px] py-[10px] text-left">Nama Fasilitas</th>
                 <th className="w-[42%] bg-dashboard-soft px-[8px] py-[10px] text-left">Jumlah Tipe Kamar</th>
-                <th className="w-[18%] rounded-r-[10px] bg-dashboard-soft px-[8px] py-[10px] text-center">Aksi</th>
+                <th className="w-[18%] rounded-r-md bg-dashboard-soft px-[8px] py-[10px] text-center">Aksi</th>
               </tr>
             </thead>
             <tbody className="text-sm leading-[16.5px]">
@@ -157,7 +157,7 @@ export default function FasilitasTable({ rows, loading, startIndex = 0, onEdit, 
                       {startIndex + index + 1}
                     </td>
                     <td className="px-[8px] py-[10px]">
-                      <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-dashboard-soft text-dashboard-deep">
+                      <span className="grid h-10 w-10 place-items-center rounded-md bg-dashboard-soft text-dashboard-deep">
                         <Icon className="h-5 w-5" />
                       </span>
                     </td>
@@ -167,10 +167,10 @@ export default function FasilitasTable({ rows, loading, startIndex = 0, onEdit, 
                     </td>
                     <td className="px-[8px] py-[10px]">
                       <div className="flex justify-center gap-2">
-                        <button type="button" onClick={() => onEdit(row)} className="h-8 rounded-full bg-dashboard-soft px-[12px] text-sm font-bold leading-[16.5px] text-dashboard-deep transition hover:bg-dashboard-line">
+                        <button type="button" onClick={() => onEdit(row)} className="h-8 rounded-md bg-surface-field px-[12px] text-sm font-bold leading-[16.5px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40">
                           Edit
                         </button>
-                        <button type="button" onClick={() => onDelete(row)} className="h-8 rounded-full bg-[#FEF2F2] px-[12px] text-sm font-bold leading-[16.5px] text-[#B91C1C] transition hover:bg-[#FEE2E2]">
+                        <button type="button" onClick={() => onDelete(row)} className="h-8 rounded-md bg-danger px-[12px] text-sm font-bold leading-[16.5px] text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-brand/40">
                           Hapus
                         </button>
                       </div>
@@ -187,9 +187,9 @@ export default function FasilitasTable({ rows, loading, startIndex = 0, onEdit, 
         {rows.map((row, index) => {
           const Icon = getFacilityIcon(row.icon)
           return (
-            <article key={row.id} className="rounded-[18px] border border-dashboard-line bg-white p-4">
+            <article key={row.id} className="rounded-2xl border border-dashboard-line bg-white p-4">
               <div className="flex gap-3">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-dashboard-soft text-dashboard-deep">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-dashboard-soft text-dashboard-deep">
                   <Icon className="h-6 w-6" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -203,10 +203,10 @@ export default function FasilitasTable({ rows, loading, startIndex = 0, onEdit, 
                     <TipeKamarCell row={row} onManage={onManageRoomTypes} />
                   </div>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => onEdit(row)} className="h-8 rounded-full bg-dashboard-soft px-[12px] text-sm font-bold leading-[16.5px] text-dashboard-deep transition hover:bg-dashboard-line">
+                    <button type="button" onClick={() => onEdit(row)} className="h-8 rounded-md bg-surface-field px-[12px] text-sm font-bold leading-[16.5px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40">
                       Edit
                     </button>
-                    <button type="button" onClick={() => onDelete(row)} className="h-8 rounded-full bg-[#FEF2F2] px-[12px] text-sm font-bold leading-[16.5px] text-[#B91C1C] transition hover:bg-[#FEE2E2]">
+                    <button type="button" onClick={() => onDelete(row)} className="h-8 rounded-md bg-danger px-[12px] text-sm font-bold leading-[16.5px] text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-brand/40">
                       Hapus
                     </button>
                   </div>

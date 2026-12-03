@@ -2,7 +2,7 @@ import { RESERVATION_STATUS } from '../../constants/reservationStatus'
 
 const LEGEND_STATUSES = ['confirmed', 'checked_in']
 
-const SWATCH = 'h-4 w-4 shrink-0 rounded-[4px] border-2 shadow-none'
+const SWATCH = 'h-4 w-4 shrink-0 rounded border-2 shadow-none'
 
 const LEGEND_SWATCH_CLASS = {
   confirmed: 'border-brand/70 bg-dashboard-soft',

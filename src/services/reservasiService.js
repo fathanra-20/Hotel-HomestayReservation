@@ -1,242 +1,164 @@
 import { PAYMENT_METHOD_VALUES } from '../constants/paymentMethod'
 import { storage } from './storage'
 import { syncKamarReservationState } from './kamarService'
+import { DEMO_ROOMS, DEMO_ROOM_TYPES } from '../mock/demoMasterData'
 
 const STORAGE_KEY = 'reservasi'
 
-const SEED_DATA = [
-  {
-    id: 'RSV-010',
-    booking_code: 'RH-261201-012',
-    user_id: null,
-    user_name: 'Nadia Putri',
-    user_email: 'nadia.putri@example.com',
-    user_phone: '0812-1111-2201',
-    room_id: null,
-    room_number: '203',
-    room_type_name: 'Deluxe',
-    room_image: '',
-    check_in: '2026-12-02',
-    check_out: '2026-12-05',
-    total_nights: 3,
-    guest_count: 2,
-    price_per_night: 750000,
-    total_price: 2250000,
-    status: 'pending',
-    payment_deadline: null,
-    created_at: '2026-12-01T09:15:00.000Z',
-    updated_at: '2026-12-01T09:15:00.000Z',
-    payment: { method: 'tunai', status: 'pending', amount: 2250000, paid_at: null },
-  },
-  {
-    id: 'RSV-009',
-    booking_code: 'RH-261201-011',
-    user_id: null,
-    user_name: 'Rizky Pratama',
-    user_email: 'rizky.pratama@example.com',
-    user_phone: '0813-2222-3302',
-    room_id: null,
-    room_number: '105',
-    room_type_name: 'Superior',
-    room_image: '',
-    check_in: '2026-12-03',
-    check_out: '2026-12-04',
-    total_nights: 1,
-    guest_count: 1,
-    price_per_night: 550000,
-    total_price: 550000,
-    status: 'confirmed',
-    payment_deadline: null,
-    created_at: '2026-12-01T08:40:00.000Z',
-    updated_at: '2026-12-01T08:42:00.000Z',
-    payment: { method: 'transfer', status: 'paid', amount: 550000, paid_at: '2026-12-01T08:42:00.000Z' },
-  },
-  {
-    id: 'RSV-008',
-    booking_code: 'RH-261201-010',
-    user_id: null,
-    user_name: 'Ayu Lestari',
-    user_email: 'ayu.lestari@example.com',
-    user_phone: '0815-3333-4403',
-    room_id: null,
-    room_number: '102',
-    room_type_name: 'Deluxe',
-    room_image: '',
-    check_in: '2026-12-05',
-    check_out: '2026-12-07',
-    total_nights: 2,
-    guest_count: 2,
-    price_per_night: 750000,
-    total_price: 1500000,
-    status: 'pending',
-    payment_deadline: null,
-    created_at: '2026-12-01T07:55:00.000Z',
-    updated_at: '2026-12-01T07:55:00.000Z',
-    payment: { method: 'tunai', status: 'pending', amount: 1500000, paid_at: null },
-  },
-  {
-    id: 'RSV-007',
-    booking_code: 'RH-261130-009',
-    user_id: null,
-    user_name: 'Bima Saputra',
-    user_email: 'bima.saputra@example.com',
-    user_phone: '0817-4444-5504',
-    room_id: null,
-    room_number: '301',
-    room_type_name: 'Suite',
-    room_image: '',
-    check_in: '2026-12-04',
-    check_out: '2026-12-06',
-    total_nights: 2,
-    guest_count: 3,
-    price_per_night: 1200000,
-    total_price: 2400000,
-    status: 'confirmed',
-    payment_deadline: null,
-    created_at: '2026-11-30T16:20:00.000Z',
-    updated_at: '2026-11-30T16:25:00.000Z',
-    payment: { method: 'transfer', status: 'paid', amount: 2400000, paid_at: '2026-11-30T16:25:00.000Z' },
-  },
-  {
-    id: 'RSV-006',
-    booking_code: 'RH-261130-008',
-    user_id: null,
-    user_name: 'Salsabila Rahma',
-    user_email: 'salsabila.rahma@example.com',
-    user_phone: '0818-5555-6605',
-    room_id: null,
-    room_number: '106',
-    room_type_name: 'Superior',
-    room_image: '',
-    check_in: '2026-12-01',
-    check_out: '2026-12-04',
-    total_nights: 3,
-    guest_count: 2,
-    price_per_night: 550000,
-    total_price: 1650000,
-    status: 'checked_in',
-    payment_deadline: null,
-    created_at: '2026-11-30T11:05:00.000Z',
-    updated_at: '2026-11-30T11:12:00.000Z',
-    payment: { method: 'kartu', status: 'paid', amount: 1650000, paid_at: '2026-11-30T11:12:00.000Z' },
-  },
-  {
-    id: 'RSV-005',
-    booking_code: 'RH-261129-007',
-    user_id: null,
-    user_name: 'Dimas Anggara',
-    user_email: 'dimas.anggara@example.com',
-    user_phone: '0819-6666-7706',
-    room_id: null,
-    room_number: '101',
-    room_type_name: 'Deluxe',
-    room_image: '',
-    check_in: '2026-11-30',
-    check_out: '2026-12-02',
-    total_nights: 2,
-    guest_count: 1,
-    price_per_night: 750000,
-    total_price: 1500000,
-    status: 'checked_in',
-    payment_deadline: null,
-    created_at: '2026-11-29T14:30:00.000Z',
-    updated_at: '2026-11-29T14:35:00.000Z',
-    payment: { method: 'ewallet', status: 'paid', amount: 1500000, paid_at: '2026-11-29T14:35:00.000Z' },
-  },
-  {
-    id: 'RSV-004',
-    booking_code: 'RH-261128-006',
-    user_id: null,
-    user_name: 'Kirana Maharani',
-    user_email: 'kirana.maharani@example.com',
-    user_phone: '0821-7777-8807',
-    room_id: null,
-    room_number: '107',
-    room_type_name: 'Regular',
-    room_image: '',
-    check_in: '2026-11-20',
-    check_out: '2026-11-21',
-    total_nights: 1,
-    guest_count: 1,
-    price_per_night: 400000,
-    total_price: 400000,
-    status: 'completed',
-    payment_deadline: null,
-    created_at: '2026-11-28T10:10:00.000Z',
-    updated_at: '2026-11-28T10:15:00.000Z',
-    payment: { method: 'qris', status: 'paid', amount: 400000, paid_at: '2026-11-28T10:15:00.000Z' },
-  },
-  {
-    id: 'RSV-003',
-    booking_code: 'RH-261127-005',
-    user_id: null,
-    user_name: 'Fajar Nugroho',
-    user_email: 'fajar.nugroho@example.com',
-    user_phone: '0822-8888-9908',
-    room_id: null,
-    room_number: '201',
-    room_type_name: 'Suite',
-    room_image: '',
-    check_in: '2026-11-15',
-    check_out: '2026-11-17',
-    total_nights: 2,
-    guest_count: 4,
-    price_per_night: 1200000,
-    total_price: 2400000,
-    status: 'completed',
-    payment_deadline: null,
-    created_at: '2026-11-27T13:45:00.000Z',
-    updated_at: '2026-11-27T13:50:00.000Z',
-    payment: { method: 'transfer', status: 'paid', amount: 2400000, paid_at: '2026-11-27T13:50:00.000Z' },
-  },
-  {
-    id: 'RSV-002',
-    booking_code: 'RH-261126-004',
-    user_id: null,
-    user_name: 'Melati Kusuma',
-    user_email: 'melati.kusuma@example.com',
-    user_phone: '0823-9999-0009',
-    room_id: null,
-    room_number: '203',
-    room_type_name: 'Deluxe',
-    room_image: '',
-    check_in: '2026-12-10',
-    check_out: '2026-12-11',
-    total_nights: 1,
-    guest_count: 2,
-    price_per_night: 750000,
-    total_price: 750000,
-    status: 'cancelled',
-    payment_deadline: null,
-    created_at: '2026-11-26T09:00:00.000Z',
-    updated_at: '2026-11-26T09:05:00.000Z',
-    payment: { method: 'transfer', status: 'paid', amount: 750000, paid_at: '2026-11-26T09:05:00.000Z' },
-  },
-  {
-    id: 'RSV-001',
-    booking_code: 'RH-261125-003',
-    user_id: null,
-    user_name: 'Yoga Pratama',
-    user_email: 'yoga.pratama@example.com',
-    user_phone: '0824-1010-1110',
-    room_id: null,
-    room_number: '105',
-    room_type_name: 'Superior',
-    room_image: '',
-    check_in: '2026-11-28',
-    check_out: '2026-11-30',
-    total_nights: 2,
-    guest_count: 2,
-    price_per_night: 550000,
-    total_price: 1100000,
-    status: 'cancelled',
-    payment_deadline: null,
-    created_at: '2026-11-25T18:20:00.000Z',
-    updated_at: '2026-11-25T18:25:00.000Z',
-    payment: { method: 'kartu', status: 'paid', amount: 1100000, paid_at: '2026-11-25T18:25:00.000Z' },
-  },
+const DEMO_DATA_VERSION_KEY = 'reservasiDemoVersion'
+const DEMO_DATA_VERSION = 'rise-customer-demo-v2'
+
+const DEMO_CUSTOMERS = [
+  { name: 'Budi Santoso', email: 'budi.santoso@example.com', phone: '0812-0000-0001' },
+  { name: 'Sari Dewi', email: 'sari.dewi@example.com', phone: '0812-0000-0002' },
+  { name: 'Rina Kartika', email: 'rina.kartika@example.com', phone: '0812-0000-0003' },
+  { name: 'Doni Pratama', email: 'doni.pratama@example.com', phone: '0812-0000-0004' },
+  { name: 'Maya Lestari', email: 'maya.lestari@example.com', phone: '0812-0000-0005' },
+  { name: 'Fikri Ramadhan', email: 'fikri.ramadhan@example.com', phone: '0812-0000-0006' },
+  { name: 'Lina Marlina', email: 'lina.marlina@example.com', phone: '0812-0000-0007' },
+  { name: 'Agus Setiawan', email: 'agus.setiawan@example.com', phone: '0812-0000-0008' },
+  { name: 'Tiara Anggraini', email: 'tiara.anggraini@example.com', phone: '0812-0000-0009' },
+  { name: 'Rafi Hakim', email: 'rafi.hakim@example.com', phone: '0812-0000-0010' },
 ]
 
+const RESERVATION_SEEDS = [
+  { sequence: 1, bookingCode: 'RH-261112-001', customerIndex: 0, roomNumber: 'SV-101', checkIn: '2026-11-14', checkOut: '2026-11-16', guestCount: 2, status: 'completed', createdOn: '2026-11-12', paymentMethod: 'qris', paidAt: '2026-11-12T10:20:00+07:00' },
+  { sequence: 2, bookingCode: 'RH-261114-002', customerIndex: 1, roomNumber: 'OH-201', checkIn: '2026-11-18', checkOut: '2026-11-21', guestCount: 2, status: 'completed', createdOn: '2026-11-14', paymentMethod: 'transfer', paidAt: '2026-11-14T15:45:00+07:00' },
+  { sequence: 3, bookingCode: 'RH-261120-003', customerIndex: 2, roomNumber: 'SV-102', checkIn: '2026-11-22', checkOut: '2026-11-24', guestCount: 3, status: 'completed', createdOn: '2026-11-20', paymentMethod: 'ewallet', paidAt: '2026-11-20T08:30:00+07:00' },
+  { sequence: 4, bookingCode: 'RH-261122-004', customerIndex: 3, roomNumber: 'RP-301', checkIn: '2026-11-25', checkOut: '2026-11-27', guestCount: 4, status: 'completed', createdOn: '2026-11-22', paymentMethod: 'kartu', paidAt: '2026-11-22T19:05:00+07:00' },
+  { sequence: 5, bookingCode: 'RH-261124-005', customerIndex: 4, roomNumber: 'HC-401', checkIn: '2026-11-27', checkOut: '2026-11-28', guestCount: 1, status: 'completed', createdOn: '2026-11-24', paymentMethod: 'tunai', paidAt: '2026-11-27T13:30:00+07:00' },
+  { sequence: 6, bookingCode: 'RH-261125-006', customerIndex: 5, roomNumber: 'HC-402', checkIn: '2026-11-30', checkOut: '2026-12-02', guestCount: 2, status: 'cancelled', createdOn: '2026-11-25' },
+  { sequence: 7, bookingCode: 'RH-261128-007', customerIndex: 6, roomNumber: 'HC-403', checkIn: '2026-12-05', checkOut: '2026-12-07', guestCount: 2, status: 'cancelled', createdOn: '2026-11-28' },
+  { sequence: 8, bookingCode: 'RH-261128-008', customerIndex: 7, roomNumber: 'SV-101', checkIn: '2026-11-30', checkOut: '2026-12-03', guestCount: 2, status: 'checked_in', createdOn: '2026-11-28', paymentMethod: 'transfer', paidAt: '2026-11-28T11:00:00+07:00' },
+  { sequence: 9, bookingCode: 'RH-261130-009', customerIndex: 8, roomNumber: 'OH-201', checkIn: '2026-12-02', checkOut: '2026-12-04', guestCount: 2, status: 'checked_in', createdOn: '2026-11-30', paymentMethod: 'qris', paidAt: '2026-11-30T16:40:00+07:00' },
+  { sequence: 10, bookingCode: 'RH-261201-010', customerIndex: 9, roomNumber: 'RP-301', checkIn: '2026-12-02', checkOut: '2026-12-06', guestCount: 4, status: 'checked_in', createdOn: '2026-12-01', paymentMethod: 'ewallet', paidAt: '2026-12-01T20:15:00+07:00' },
+  { sequence: 11, bookingCode: 'RH-261201-011', customerIndex: 1, roomNumber: 'SV-101', checkIn: '2026-12-06', checkOut: '2026-12-08', guestCount: 2, status: 'confirmed', createdOn: '2026-12-01', paymentMethod: 'tunai', paidAt: '2026-12-02T14:10:00+07:00' },
+  { sequence: 12, bookingCode: 'RH-261202-012', customerIndex: 2, roomNumber: 'OH-202', checkIn: '2026-12-03', checkOut: '2026-12-06', guestCount: 2, status: 'confirmed', createdOn: '2026-12-02', paymentMethod: 'qris', paidAt: '2026-12-02T09:25:00+07:00' },
+  { sequence: 13, bookingCode: 'RH-261202-013', customerIndex: 3, roomNumber: 'SV-102', checkIn: '2026-12-04', checkOut: '2026-12-07', guestCount: 3, status: 'confirmed', createdOn: '2026-12-02', paymentMethod: 'transfer', paidAt: '2026-12-02T17:50:00+07:00' },
+  { sequence: 14, bookingCode: 'RH-261202-014', customerIndex: 4, roomNumber: 'SV-102', checkIn: '2026-12-08', checkOut: '2026-12-12', guestCount: 3, status: 'confirmed', createdOn: '2026-12-02', paymentMethod: 'ewallet', paidAt: '2026-12-02T21:00:00+07:00' },
+  { sequence: 15, bookingCode: 'RH-261202-015', customerIndex: 5, roomNumber: 'HC-401', checkIn: '2026-12-05', checkOut: '2026-12-06', guestCount: 2, status: 'pending', createdOn: '2026-12-02', paymentMethod: 'tunai', paymentDeadline: '2026-12-04T12:00:00+07:00' },
+  { sequence: 16, bookingCode: 'RH-261203-016', customerIndex: 6, roomNumber: 'OH-202', checkIn: '2026-12-10', checkOut: '2026-12-13', guestCount: 2, status: 'pending', createdOn: '2026-12-03', paymentMethod: 'tunai', paymentDeadline: '2026-12-09T12:00:00+07:00' },
+  { sequence: 17, bookingCode: 'RH-261203-017', customerIndex: 7, roomNumber: 'SV-102', checkIn: '2026-12-12', checkOut: '2026-12-15', guestCount: 3, status: 'pending', createdOn: '2026-12-03', paymentMethod: 'tunai', paymentDeadline: '2026-12-11T12:00:00+07:00' },
+]
+
+function totalNightsBetween(checkIn, checkOut) {
+  const [startYear, startMonth, startDay] = checkIn.split('-').map(Number)
+  const [endYear, endMonth, endDay] = checkOut.split('-').map(Number)
+  const startTime = Date.UTC(startYear, startMonth - 1, startDay)
+  const endTime = Date.UTC(endYear, endMonth - 1, endDay)
+  return (endTime - startTime) / 86400000
+}
+
+function makeSeedStatusLog(oldStatus, newStatus, changedBy, changedAt, note) {
+  return {
+    old_status: oldStatus,
+    new_status: newStatus,
+    changed_by: changedBy,
+    changed_at: changedAt,
+    note,
+  }
+}
+
+function addOneDay(timestamp) {
+  const [year, month, day] = timestamp.slice(0, 10).split('-').map(Number)
+  const nextDay = new Date(Date.UTC(year, month - 1, day) + 86400000)
+  return `${nextDay.toISOString().slice(0, 10)}${timestamp.slice(10)}`
+}
+
+function buildSeedStatusLogs(seed, createdAt) {
+  if (seed.status === 'cancelled') {
+    return [
+      makeSeedStatusLog('pending', 'cancelled', 'Admin', addOneDay(createdAt), 'Reservasi dibatalkan'),
+    ]
+  }
+
+  if (seed.status === 'pending') {
+    return [makeSeedStatusLog(null, 'pending', 'Sistem', createdAt, 'Reservasi dibuat')]
+  }
+
+  const isCashPayment = seed.paymentMethod === 'tunai'
+  const logs = [makeSeedStatusLog(
+    isCashPayment ? 'pending' : null,
+    'confirmed',
+    isCashPayment ? 'Admin' : 'Sistem',
+    seed.paidAt,
+    isCashPayment ? 'Pembayaran tunai dicatat' : 'Pembayaran diterima',
+  )]
+
+  if (seed.status === 'checked_in' || seed.status === 'completed') {
+    logs.push(makeSeedStatusLog(
+      'confirmed',
+      'checked_in',
+      'Admin',
+      `${seed.checkIn}T14:00:00+07:00`,
+      'Tamu check-in',
+    ))
+  }
+  if (seed.status === 'completed') {
+    logs.push(makeSeedStatusLog(
+      'checked_in',
+      'completed',
+      'Admin',
+      `${seed.checkOut}T12:00:00+07:00`,
+      'Tamu check-out',
+    ))
+  }
+  return logs
+}
+
+const DEMO_ROOMS_BY_NUMBER = new Map(DEMO_ROOMS.map((room) => [room.nomorKamar, room]))
+const DEMO_ROOM_TYPES_BY_ID = new Map(DEMO_ROOM_TYPES.map((roomType) => [roomType.id, roomType]))
+
+const SEED_DATA = RESERVATION_SEEDS.map((seed) => {
+  const customer = DEMO_CUSTOMERS[seed.customerIndex]
+  const room = DEMO_ROOMS_BY_NUMBER.get(seed.roomNumber)
+  const roomType = DEMO_ROOM_TYPES_BY_ID.get(room?.room_type_id)
+  if (!room || !roomType) {
+    throw new Error(`Seed reservasi ${seed.bookingCode} merujuk ke kamar atau tipe kamar yang tidak tersedia.`)
+  }
+  if (seed.guestCount > roomType.capacity) {
+    throw new Error(`Jumlah tamu pada reservasi ${seed.bookingCode} melebihi kapasitas tipe kamar.`)
+  }
+  const createdAt = `${seed.createdOn}T08:${String(seed.sequence).padStart(2, '0')}:00+07:00`
+  const totalNights = totalNightsBetween(seed.checkIn, seed.checkOut)
+  const totalPrice = totalNights * room.hargaPermalam
+  const payment = seed.paymentMethod
+    ? {
+        payment_code: seed.bookingCode.replace(/^RH-/, 'PAY-'),
+        method: seed.paymentMethod,
+        status: seed.paymentDeadline ? 'pending' : 'paid',
+        amount: totalPrice,
+        paid_at: seed.paidAt ?? null,
+      }
+    : null
+  const statusLogs = buildSeedStatusLogs(seed, createdAt)
+
+  return {
+    id: `RSV-${String(seed.sequence).padStart(3, '0')}`,
+    booking_code: seed.bookingCode,
+    user_id: null,
+    user_name: customer.name,
+    user_email: customer.email,
+    user_phone: customer.phone,
+    room_id: room.id,
+    room_type_id: room.room_type_id,
+    room_number: seed.roomNumber,
+    room_type_name: roomType.tipeKamar,
+    room_image: room.foto,
+    check_in: seed.checkIn,
+    check_out: seed.checkOut,
+    total_nights: totalNights,
+    guest_count: seed.guestCount,
+    price_per_night: room.hargaPermalam,
+    total_price: totalPrice,
+    status: seed.status,
+    payment_deadline: seed.paymentDeadline ?? null,
+    created_at: createdAt,
+    updated_at: statusLogs[statusLogs.length - 1]?.changed_at ?? createdAt,
+    payment,
+    status_logs: statusLogs,
+  }
+})
 const TRANSITIONS = {
   pending: ['cancelled'],
   confirmed: ['checked_in', 'cancelled'],
@@ -317,6 +239,23 @@ function hasValidSchema(data) {
   return Array.isArray(data) && data.every((item) => {
     const payment = item?.payment
     const paymentStatusValid = payment?.status === 'paid' || payment?.status === 'pending'
+    const paymentValid = payment === null
+      ? item?.status === 'cancelled'
+      : Boolean(
+          payment &&
+          PAYMENT_METHOD_VALUES.includes(payment.method) &&
+          paymentStatusValid &&
+          typeof payment.amount === 'number' &&
+          payment.amount === item.total_price &&
+          (payment.status !== 'pending' || (
+            payment.method === 'tunai' &&
+            payment.paid_at === null
+          )) &&
+          (payment.status !== 'paid' || (
+            typeof payment.paid_at === 'string' &&
+            payment.paid_at.length > 0
+          ))
+        )
 
     return (
       item &&
@@ -336,28 +275,21 @@ function hasValidSchema(data) {
       typeof item.total_price === 'number' &&
       typeof item.status === 'string' &&
       typeof item.created_at === 'string' &&
-      payment &&
-      PAYMENT_METHOD_VALUES.includes(payment.method) &&
-      paymentStatusValid &&
-      typeof payment.amount === 'number' &&
-      payment.amount === item.total_price &&
-      (payment.status !== 'pending' || (
-        payment.method === 'tunai' &&
-        payment.paid_at === null
-      )) &&
-      (payment.status !== 'paid' || (
-        typeof payment.paid_at === 'string' &&
-        payment.paid_at.length > 0
-      ))
+      paymentValid
     )
   })
 }
 
 function readData() {
-  const data = storage.get(STORAGE_KEY)
-  if (!hasValidSchema(data)) {
+  let data = storage.get(STORAGE_KEY)
+  const storedVersion = storage.get(DEMO_DATA_VERSION_KEY)
+  if (storedVersion !== DEMO_DATA_VERSION) {
+    data = SEED_DATA
     storage.set(STORAGE_KEY, SEED_DATA)
-    return SEED_DATA
+    storage.set(DEMO_DATA_VERSION_KEY, DEMO_DATA_VERSION)
+  } else if (!hasValidSchema(data)) {
+    data = SEED_DATA
+    storage.set(STORAGE_KEY, SEED_DATA)
   }
   const lookup = roomLookup()
   const next = data.map((item) => normalizeItem(item, lookup))
@@ -373,10 +305,6 @@ function writeData(data) {
 
 export function listReservasi() {
   return [...readData()].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-}
-
-export function getReservasiById(id) {
-  return readData().find((item) => item.id === id) ?? null
 }
 
 export function getStatusActions(item) {

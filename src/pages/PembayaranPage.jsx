@@ -156,7 +156,7 @@ export default function PembayaranPage() {
     <DashboardLayout title="Pembayaran" activeNav="pembayaran">
       <div className="flex flex-col gap-4">
         <section>
-          <h1 className="text-[30px] font-bold leading-[45px] text-dashboard-ink">Kelola Pembayaran</h1>
+          <h1 className="font-display text-[30px] font-bold leading-[45px] text-dashboard-ink">Kelola Pembayaran</h1>
           <p className="mt-[4px] text-[14px] font-normal leading-[21px] text-dashboard-muted">
             Pantau seluruh pembayaran pelanggan. Halaman ini hanya untuk melihat data.
           </p>
@@ -164,10 +164,10 @@ export default function PembayaranPage() {
 
         <PembayaranStatCards stats={stats} loading={loading} />
 
-        <section className="rounded-[24px] border border-dashboard-line bg-white p-5">
+        <section className="rounded-2xl border border-dashboard-line bg-white p-5">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-semibold text-dashboard-ink">Filter Pembayaran</h2>
+              <h2 className="font-display text-base font-semibold text-dashboard-ink">Filter Pembayaran</h2>
               {dateError && (
                 <p className="text-xs text-danger" aria-live="polite">Tanggal akhir harus setelah tanggal awal.</p>
               )}
@@ -176,7 +176,7 @@ export default function PembayaranPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="h-10 rounded-md border border-line bg-transparent px-4 text-sm font-medium text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40"
             >
               Reset
             </button>
@@ -208,7 +208,7 @@ export default function PembayaranPage() {
                 placeholder="Kode booking, payment code, atau nama..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className="h-10 w-full min-w-0 rounded-full border border-dashboard-line bg-surface-field px-4 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/40"
+                className="h-10 w-full min-w-0 rounded-md border border-dashboard-line bg-surface-field px-4 pl-9 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand/40"
               />
             </div>
           </div>
@@ -251,7 +251,7 @@ export default function PembayaranPage() {
               value={dateFrom}
               max={dateTo || undefined}
               onChange={(event) => setDateFrom(event.target.value)}
-              className="h-10 w-full min-w-0 rounded-full border border-dashboard-line bg-surface-field px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/40"
+              className="h-10 w-full min-w-0 rounded-md border border-dashboard-line bg-surface-field px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/40"
             />
           </div>
 
@@ -268,7 +268,7 @@ export default function PembayaranPage() {
               min={dateFrom || undefined}
               onChange={(event) => setDateTo(event.target.value)}
               aria-invalid={dateError ? true : undefined}
-              className={`h-10 w-full min-w-0 rounded-full bg-surface-field px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/40 ${
+              className={`h-10 w-full min-w-0 rounded-md bg-surface-field px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/40 ${
                 dateError ? 'border border-danger' : 'border border-dashboard-line'
               }`}
             />
@@ -279,12 +279,12 @@ export default function PembayaranPage() {
 
         <section>
         {error ? (
-          <div className="rounded-[24px] border border-dashboard-line bg-white px-[23px] py-[32px] text-center">
-            <p className="text-[13px] text-[#B91C1C]">{error}</p>
+          <div className="rounded-2xl border border-dashboard-line bg-white px-[23px] py-[32px] text-center">
+            <p className="text-[13px] text-danger">{error}</p>
             <button
               type="button"
               onClick={load}
-              className="mt-4 h-10 rounded-full bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover"
+              className="mt-4 h-10 rounded-md bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand/40"
             >
               Coba Lagi
             </button>
@@ -303,7 +303,7 @@ export default function PembayaranPage() {
                     type="button"
                     onClick={() => setPage((current) => Math.max(1, current - 1))}
                     disabled={currentPage <= 1}
-                    className="h-9 rounded-full bg-dashboard-soft px-[14px] text-[12px] font-bold leading-[18px] text-dashboard-deep transition hover:bg-dashboard-line disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-9 rounded-md bg-surface-field px-[14px] text-[12px] font-bold leading-[18px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Sebelumnya
                   </button>
@@ -314,7 +314,7 @@ export default function PembayaranPage() {
                     type="button"
                     onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                     disabled={currentPage >= totalPages}
-                    className="h-9 rounded-full bg-dashboard-soft px-[14px] text-[12px] font-bold leading-[18px] text-dashboard-deep transition hover:bg-dashboard-line disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-9 rounded-md bg-surface-field px-[14px] text-[12px] font-bold leading-[18px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Berikutnya
                   </button>

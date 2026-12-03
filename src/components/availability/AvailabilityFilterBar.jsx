@@ -1,10 +1,10 @@
 import FilterSelect from '../ui/FilterSelect'
 
 const CONTROL =
-  'h-10 w-full min-w-0 rounded-full border border-dashboard-line bg-surface-field px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/40'
+  'h-10 w-full min-w-0 rounded-md border border-dashboard-line bg-surface-field px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/40'
 const LABEL = 'mb-1.5 block text-xs font-semibold text-dashboard-muted'
 const NAV_BUTTON =
-  'inline-flex h-10 items-center gap-1.5 rounded-none border-r border-dashboard-line px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 last:border-r-0'
+  'inline-flex h-10 items-center gap-1.5 rounded-none border-r border-dashboard-line px-3 text-sm font-medium text-ink transition hover:bg-brand-soft last:border-r-0 focus:outline-none focus:ring-2 focus:ring-brand/40'
 
 function ChevronLeft() {
   return (
@@ -33,7 +33,7 @@ export default function AvailabilityFilterBar({
   onNext,
 }) {
   return (
-    <section className="rounded-[24px] border border-dashboard-line bg-white p-5">
+    <section className="rounded-2xl border border-dashboard-line bg-white p-5">
       <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] items-end gap-3">
         <div className="min-w-0">
           <label htmlFor="availability-room-type" className={LABEL}>
@@ -69,7 +69,7 @@ export default function AvailabilityFilterBar({
           />
         </div>
 
-        <div className="inline-flex h-10 items-center overflow-hidden rounded-full border border-dashboard-line bg-white">
+        <div className="inline-flex h-10 items-center overflow-hidden rounded-md border border-dashboard-line bg-white">
           <button type="button" onClick={onPrevious} className={NAV_BUTTON}>
             <ChevronLeft />
             Sebelumnya

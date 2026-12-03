@@ -65,12 +65,12 @@ export default function FasilitasTipeKamarModal({ open, facility, tipeKamarOptio
         aria-describedby="facility-usage-desc"
         onSubmit={submit}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-[560px] flex-col overflow-hidden rounded-[24px] border border-dashboard-line bg-white shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xl"
       >
         <div className="shrink-0 border-b border-dashboard-line px-6 py-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 id="facility-usage-title" className="text-[18px] font-bold leading-[27px] text-dashboard-ink">
+              <h2 id="facility-usage-title" className="font-display text-[18px] font-bold leading-[27px] text-ink">
                 Atur Tipe Kamar
               </h2>
               <p id="facility-usage-desc" className="mt-[2px] text-[11px] leading-[16.5px] text-dashboard-muted">
@@ -82,7 +82,7 @@ export default function FasilitasTipeKamarModal({ open, facility, tipeKamarOptio
               onClick={handleClose}
               disabled={saving}
               aria-label="Tutup"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-dashboard-muted transition hover:bg-dashboard-soft hover:text-dashboard-ink disabled:cursor-not-allowed disabled:opacity-50"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-dashboard-muted transition hover:bg-dashboard-soft hover:text-dashboard-ink focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />
@@ -105,10 +105,10 @@ export default function FasilitasTipeKamarModal({ open, facility, tipeKamarOptio
                   return (
                     <label
                       key={item.id}
-                      className={`flex items-center justify-between gap-2 rounded-[10px] border px-[10px] py-[8px] text-[12px] leading-[18px] transition ${
+                      className={`flex items-center justify-between gap-2 rounded-md border px-[10px] py-[8px] text-[12px] leading-[18px] transition ${
                         checked
-                          ? 'border-blue-400 bg-blue-50/60 text-dashboard-ink'
-                          : 'border-slate-200 text-dashboard-ink hover:bg-dashboard-soft'
+                          ? 'border-brand bg-brand-soft text-ink'
+                          : 'border-line text-dashboard-ink hover:bg-dashboard-soft'
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -116,7 +116,7 @@ export default function FasilitasTipeKamarModal({ open, facility, tipeKamarOptio
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggle(item.id)}
-                          className="h-4 w-4 rounded border-slate-200 text-blue-600 focus:ring-blue-500/30"
+                          className="h-4 w-4 rounded border-line text-brand focus:ring-brand/40"
                         />
                         {item.tipeKamar}
                       </span>
@@ -129,19 +129,19 @@ export default function FasilitasTipeKamarModal({ open, facility, tipeKamarOptio
           )}
         </div>
 
-        <div className="shrink-0 flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
+        <div className="shrink-0 flex justify-end gap-3 border-t border-line px-6 py-4">
           <button
             type="button"
             onClick={handleClose}
             disabled={saving}
-            className="h-10 rounded-full bg-dashboard-soft px-[18px] text-[12px] font-bold leading-[18px] text-dashboard-deep transition hover:bg-dashboard-line disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-10 rounded-md bg-surface-field px-[18px] text-[12px] font-bold leading-[18px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="h-10 rounded-full bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-10 rounded-md bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? 'Menyimpan...' : 'Simpan'}
           </button>

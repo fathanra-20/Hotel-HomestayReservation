@@ -1,4 +1,4 @@
-# ReserveHotel - Frontend Pengelola
+# RISE - Frontend Pengelola
 
 Frontend pengelola untuk sistem reservasi hotel/homestay. Proyek ini **hanya frontend**. Aplikasi dibuka langsung di **Dashboard Pengelola** — tidak ada alur login.
 
@@ -21,7 +21,7 @@ Frontend pengelola untuk sistem reservasi hotel/homestay. Proyek ini **hanya fro
   - Upload foto: JPG/PNG, maksimal 2 MB, preview, disimpan sebagai data URL. Frontend menampilkan pesan error di bawah field; validasi sebenarnya tetap ditanggung backend.
   - Aturan bisnis di UI: kamar dengan `reservasiAktif: true` tidak bisa dihapus. `Maintenance` tidak ditampilkan ke pelanggan, dijaga backend. `reservasiAktif` disinkronkan dari reservasi aktif; perubahan nomor/tipe kamar menyinkronkan data reservasi terkait.
   - Pendukung: skeleton loading, empty state, error state + `Coba Lagi`, sidebar drawer mobile.
-- **Fasilitas (`/fasilitas`)**: CRUD fasilitas properti dengan data `localStorage` prefix `hw:` melalui `src/services/fasilitasService.js`. Shape ERD-ready `FACILITIES`: `id`, `name`, `icon` (16 ikon). Normalisasi/migrasi aman: dedupe id/nama, fallback icon, seed bila kosong. Relasi FE mock memakai `tipeKamar.fasilitas` (nama) dan siap dipetakan ke `ROOM_TYPE_FACILITIES` saat integrasi API. Rename/hapus/+Atur menyinkronkan relasi; UI tabel/kartu, search, pagination 8, skeleton/empty/error `Coba Lagi`, toast.
+- **Fasilitas (`/fasilitas`)**: CRUD fasilitas properti dengan data `localStorage` prefix `hw:` melalui `src/services/fasilitasService.js`. Shape ERD-ready `FACILITIES`: `id`, `name`, `icon` (11 pilihan ikon). Normalisasi/migrasi aman: dedupe id/nama, fallback icon, dan seed hanya saat storage hilang/tidak valid; array kosong yang valid tetap kosong. Relasi FE mock memakai `tipeKamar.fasilitas` (nama) dan siap dipetakan ke `ROOM_TYPE_FACILITIES` saat integrasi API. Rename/hapus/+Atur menyinkronkan relasi; UI tabel/kartu, search, pagination 8, skeleton/empty/error `Coba Lagi`, toast.
 - **Reservasi (`/admin/reservasi`)**: daftar semua reservasi dengan data `localStorage` prefix `hw:` melalui `src/services/reservasiService.js`. Field ERD-ready: `id`, `booking_code`, `user_id`, `room_id`, `room_type_id`, `check_in`, `check_out`, `total_nights`, `guest_count`, `price_per_night`, `total_price`, `status`, `payment_deadline`, `created_at`, `updated_at`. Field snapshot/mock UI: `user_name/email/phone`, `room_number`, `room_type_name`, `room_image`, `payment` (embedded, mapping ke PAYMENTS), `status_logs` (embedded, mapping ke RESERVATION_STATUS_LOGS). Status: `pending`, `confirmed`, `checked_in`, `completed`, `cancelled`.
   - Tampilan: tabel semua reservasi urut `created_at` terbaru; kolom Kode Booking, Pelanggan, Kamar (nomor + tipe), Menginap (rentang angka `dd/MM – dd/MM/yyyy` + `N malam` via `src/utils/formatDate.js`), Total (Rupiah), badge status, dan Aksi (tombol Detail); pagination 8 (`Menampilkan X-Y dari Z reservasi`); lebar kolom persen dengan `table-fixed` sehingga tidak ada scroll horizontal pada 1280–1920, `overflow-x-auto` hanya pengaman <1024.
   - Pencarian/filter/riwayat (9A): tampilan `Semua/Aktif/Riwayat` (`completed/cancelled`), cari `booking_code`/`user_name`, filter status reservasi, filter status pembayaran, rentang check-in dengan validasi, reset. URL sync: `?search=&status=&view=&payment=`. Riwayat status detail tetap di drawer (`status_logs`).
@@ -79,7 +79,7 @@ Halaman kalender operasional untuk memantau ketersediaan kamar per tanggal. Data
 - Service layer adalah boundary adapter FE↔ERD: normalisasi field alias, seed, migrasi aman, CRUD mock. `pembayaranService` read-only derived; `availabilityService` agregasi view. Target Fase 3: ganti implementasi service ke API tanpa ubah komponen UI.
 - ID FE saat ini string (`TK-*`, `KM-*`, `FC-*`, `RSV-*`, `PAY-*`, `RSL-*`); ERD pakai BIGINT. Perlu mapping ID/kode saat integrasi.
 - Label/badge status reservasi: `src/constants/reservationStatus.js`; pembayaran: `src/constants/paymentStatus.js` + `paymentMethod.js`. Tanggal via `src/utils/formatDate.js` (WIB `Asia/Jakarta` untuk tampilan waktu bayar).
-- Tidak ada folder `public` atau aset login; seluruh UI dibangun dari komponen dan token.
+- Foto seed demo berada di `public/images/tipe-kamar/` dan `public/images/kamar/`; tidak ada aset login.
 - Tema Tailwind: font `Plus Jakarta Sans`, token `dashboard-*`, `brand`, `status-*`.
 
 ## Alur Git tim

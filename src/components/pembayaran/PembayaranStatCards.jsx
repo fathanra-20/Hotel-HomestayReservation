@@ -35,9 +35,9 @@ export default function PembayaranStatCards({ stats, loading }) {
       {items.map((item) => (
         <div
           key={item.id}
-          className="flex h-[108px] w-full min-w-0 flex-col items-center overflow-hidden rounded-[22px] border border-dashboard-line bg-white px-[19px] py-4 text-center"
+          className="flex h-[108px] w-full min-w-0 flex-col items-center overflow-hidden rounded-2xl border border-dashboard-line bg-white px-[19px] py-4 text-center"
         >
-          <p className="max-w-full text-[12px] font-semibold leading-[18px] text-dashboard-muted">{item.label}</p>
+          <p className="max-w-full font-display text-[12px] font-semibold leading-[18px] text-dashboard-muted">{item.label}</p>
           <p className={`mt-1 font-bold text-dashboard-ink ${STAT_VALUE_CLASS}`}>{item.value}</p>
           <p className="mt-1 max-w-full text-[11px] font-normal leading-[17px] text-dashboard-muted">{item.hint}</p>
         </div>

@@ -126,7 +126,7 @@ export default function FasilitasFormModal({ open, initial, existing = [], onClo
   const focusableIndex = selectedIndex >= 0 ? selectedIndex : 0
   const saveDisabled = saving || (isEdit && !hasChanges)
 
-  const inputClass = 'h-10 w-full rounded-[12px] border border-slate-200 px-[14px] text-[13px] leading-[19.5px] text-dashboard-ink placeholder:text-dashboard-muted/70 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500'
+  const inputClass = 'h-10 w-full rounded-md border border-line bg-surface-field px-[14px] text-[13px] leading-[19.5px] text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand'
 
   return (
     <div
@@ -140,12 +140,12 @@ export default function FasilitasFormModal({ open, initial, existing = [], onClo
         aria-describedby="facility-modal-desc"
         onSubmit={submit}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-[620px] flex-col overflow-hidden rounded-[24px] border border-dashboard-line bg-white shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xl"
       >
         <div className="shrink-0 border-b border-dashboard-line px-6 py-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 id="facility-modal-title" className="text-[18px] font-bold leading-[27px] text-dashboard-ink">
+              <h2 id="facility-modal-title" className="font-display text-[18px] font-bold leading-[27px] text-ink">
                 {isEdit ? 'Edit Fasilitas' : 'Tambah Fasilitas'}
               </h2>
               <p id="facility-modal-desc" className="mt-[2px] text-[11px] leading-[16.5px] text-dashboard-muted">
@@ -157,7 +157,7 @@ export default function FasilitasFormModal({ open, initial, existing = [], onClo
               onClick={handleClose}
               disabled={saving}
               aria-label="Tutup"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-dashboard-muted transition hover:bg-dashboard-soft hover:text-dashboard-ink disabled:cursor-not-allowed disabled:opacity-50"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-dashboard-muted transition hover:bg-dashboard-soft hover:text-dashboard-ink focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />
@@ -169,7 +169,7 @@ export default function FasilitasFormModal({ open, initial, existing = [], onClo
         <div className="flex-1 overflow-y-auto px-6 py-5">
           <label htmlFor="facility-name" className="grid gap-1">
             <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">
-              Nama Fasilitas <span aria-hidden="true" className="text-[#B91C1C]">*</span>
+              Nama Fasilitas <span aria-hidden="true" className="text-danger">*</span>
             </span>
             <input
               ref={nameRef}
@@ -186,7 +186,7 @@ export default function FasilitasFormModal({ open, initial, existing = [], onClo
               className={inputClass}
             />
             {errors.name && (
-              <span id="facility-name-error" className="text-[11px] leading-[16.5px] text-[#B91C1C]">
+              <span id="facility-name-error" className="text-[11px] leading-[16.5px] text-danger">
                 {errors.name}
               </span>
             )}
@@ -218,9 +218,9 @@ export default function FasilitasFormModal({ open, initial, existing = [], onClo
                     tabIndex={index === focusableIndex ? 0 : -1}
                     onClick={() => selectIcon(key)}
                     onKeyDown={(event) => handleIconKeyDown(event, index)}
-                    className={`relative grid h-12 place-items-center rounded-[12px] border transition ${
+                    className={`relative grid h-12 place-items-center rounded-md border transition ${
                       selected
-                        ? 'border-brand bg-blue-50/60 text-dashboard-deep ring-2 ring-brand'
+                        ? 'border-brand bg-brand-soft text-brand ring-2 ring-brand'
                         : 'border-slate-200 text-dashboard-muted hover:bg-dashboard-soft'
                     }`}
                   >
@@ -228,7 +228,7 @@ export default function FasilitasFormModal({ open, initial, existing = [], onClo
                     {selected && (
                       <span
                         aria-hidden="true"
-                        className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-brand text-white"
+                        className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-md bg-brand text-white"
                       >
                         <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                           <path d="m5 13 4 4L19 7" />
@@ -240,7 +240,7 @@ export default function FasilitasFormModal({ open, initial, existing = [], onClo
               })}
             </div>
             {errors.icon && (
-              <span id="facility-icon-error" className="text-[11px] leading-[16.5px] text-[#B91C1C]">
+              <span id="facility-icon-error" className="text-[11px] leading-[16.5px] text-danger">
                 {errors.icon}
               </span>
             )}
@@ -252,14 +252,14 @@ export default function FasilitasFormModal({ open, initial, existing = [], onClo
             type="button"
             onClick={handleClose}
             disabled={saving}
-            className="h-10 rounded-full bg-dashboard-soft px-[18px] text-[12px] font-bold leading-[18px] text-dashboard-deep transition hover:bg-dashboard-line disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-10 rounded-md bg-surface-field px-[18px] text-[12px] font-bold leading-[18px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={saveDisabled}
-            className="h-10 rounded-full bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-10 rounded-md bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? 'Menyimpan...' : 'Simpan'}
           </button>

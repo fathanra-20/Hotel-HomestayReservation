@@ -37,7 +37,8 @@ function buildPaymentCode(reservationId, createdAt) {
 }
 
 function toPembayaran(reservation) {
-  const payment = reservation.payment ?? {}
+  const payment = reservation.payment
+  if (!payment) return null
   const nominal = Number(reservation.total_price) || 0
   const method = normalizeValue(payment.method, METHOD_ALIASES, PAYMENT_METHOD_VALUES, 'transfer')
   const normalizedStatus = normalizeValue(payment.status, STATUS_ALIASES, PAYMENT_STATUS_VALUES, 'paid')
@@ -65,6 +66,7 @@ function toPembayaran(reservation) {
 export function listPembayaran() {
   return listReservasi()
     .map(toPembayaran)
+    .filter(Boolean)
     .sort((a, b) => {
       const byCreatedAt = new Date(b.created_at) - new Date(a.created_at)
       return byCreatedAt || String(b.id).localeCompare(String(a.id))

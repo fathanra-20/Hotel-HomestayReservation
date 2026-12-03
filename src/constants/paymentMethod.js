@@ -11,9 +11,4 @@ export const PAYMENT_METHOD = PAYMENT_METHOD_OPTIONS.reduce((map, option) => {
   return map
 }, {})
 
-export const PAYMENT_METHOD_LABELS = PAYMENT_METHOD_OPTIONS.reduce((map, option) => {
-  map[option.value] = option.label
-  return map
-}, {})
-
 export const PAYMENT_METHOD_VALUES = PAYMENT_METHOD_OPTIONS.map((option) => option.value)
