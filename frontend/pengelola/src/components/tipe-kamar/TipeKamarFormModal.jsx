@@ -87,15 +87,15 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
     onSubmit(values)
   }
 
-  const inputClass = 'h-10 w-full rounded-[12px] border border-slate-200 px-[14px] text-[13px] leading-[19.5px] text-dashboard-ink placeholder:text-dashboard-muted/70 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500'
+  const inputClass = 'h-10 w-full rounded-md border border-line bg-surface-field px-[14px] text-[13px] leading-[19.5px] text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-dashboard-ink/40 px-4 py-6">
-      <form onSubmit={submit} className="flex max-h-[90vh] w-full max-w-[620px] flex-col overflow-hidden rounded-[24px] border border-dashboard-line bg-white shadow-xl">
+      <form onSubmit={submit} className="flex max-h-[90vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xl">
         <div className="shrink-0 border-b border-dashboard-line px-6 py-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">
+              <h2 className="font-display text-[18px] font-bold leading-[27px] text-ink">
                 {initial ? 'Edit Tipe Kamar' : 'Tambah Tipe Kamar'}
               </h2>
               <p className="mt-[2px] text-[11px] leading-[16.5px] text-dashboard-muted">
@@ -118,7 +118,7 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
                 onChange={(event) => update('tipeKamar', event.target.value)}
                 className={`${inputClass} ${initial ? 'bg-dashboard-soft cursor-not-allowed' : ''}`}
               />
-              {errors.tipeKamar && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{errors.tipeKamar}</span>}
+              {errors.tipeKamar && <span className="text-[11px] leading-[16.5px] text-danger">{errors.tipeKamar}</span>}
             </label>
 
             <label className="grid gap-1">
@@ -133,7 +133,7 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
                 onChange={(event) => update('capacity', event.target.value.replace(/\D/g, ''))}
                 className={inputClass}
               />
-              {errors.capacity && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{errors.capacity}</span>}
+              {errors.capacity && <span className="text-[11px] leading-[16.5px] text-danger">{errors.capacity}</span>}
             </label>
 
             {initial && (
@@ -162,7 +162,7 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
                   className={`${inputClass} pl-10`}
                 />
               </div>
-              {errors.hargaPermalam && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{errors.hargaPermalam}</span>}
+              {errors.hargaPermalam && <span className="text-[11px] leading-[16.5px] text-danger">{errors.hargaPermalam}</span>}
             </label>
 
             <label className="grid gap-1 sm:col-span-2">
@@ -172,13 +172,13 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
                 placeholder="Deskripsi singkat tipe kamar"
                 value={values.description}
                 onChange={(event) => update('description', event.target.value)}
-                className="w-full rounded-[12px] border border-slate-200 px-[14px] py-[10px] text-[13px] leading-[19.5px] text-dashboard-ink placeholder:text-dashboard-muted/70 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+                className="w-full rounded-md border border-line bg-surface-field px-[14px] py-[10px] text-[13px] leading-[19.5px] text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
               />
             </label>
 
             <div className="mt-4 grid gap-2 sm:col-span-2">
               <span className="text-[12px] font-semibold leading-[18px] text-dashboard-muted">Foto tipe kamar</span>
-              <label className="flex cursor-pointer items-center justify-center rounded-[12px] border border-dashed border-slate-200 px-4 py-6 text-[12px] text-dashboard-muted transition hover:bg-dashboard-soft">
+              <label               className="flex cursor-pointer items-center justify-center rounded-md border border-dashed border-line px-4 py-6 text-[12px] text-muted transition hover:bg-brand-soft">
                 <input
                   type="file"
                   accept="image/jpeg,image/png"
@@ -187,9 +187,9 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
                 />
                 {values.image ? 'Ganti foto' : 'Upload foto (JPG/PNG, maks. 2 MB)'}
               </label>
-              {imageError && <span className="text-[11px] leading-[16.5px] text-[#B91C1C]">{imageError}</span>}
+              {imageError && <span className="text-[11px] leading-[16.5px] text-danger">{imageError}</span>}
               {values.image && (
-                <div className="mt-2 overflow-hidden rounded-[12px] border border-dashboard-line">
+                <div className="mt-2 overflow-hidden rounded-2xl border border-dashboard-line">
                   <img src={values.image} alt="Preview foto tipe kamar" className="h-40 w-full object-cover" />
                 </div>
               )}
@@ -202,13 +202,13 @@ export default function TipeKamarFormModal({ open, initial, onClose, onSubmit })
           <button
             type="button"
             onClick={onClose}
-            className="h-10 rounded-full bg-dashboard-soft px-[18px] text-[12px] font-bold leading-[18px] text-dashboard-deep transition hover:bg-dashboard-line"
+            className="h-10 rounded-md bg-surface-field px-[18px] text-[12px] font-bold leading-[18px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40"
           >
             Batal
           </button>
           <button
             type="submit"
-            className="h-10 rounded-full bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover"
+            className="h-10 rounded-md bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand/40"
           >
             Simpan
           </button>

@@ -36,9 +36,9 @@ function TableHeader() {
 
 export default function PembayaranTable({ rows, loading }) {
   return (
-    <section className="rounded-[24px] border border-dashboard-line bg-white">
+    <section className="rounded-2xl border border-dashboard-line bg-white">
       <div className="px-[23px] pt-[19px]">
-        <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Pembayaran</h2>
+        <h2 className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Pembayaran</h2>
         <p className="mt-[2px] text-sm font-normal leading-[16.5px] text-dashboard-muted">
           Daftar pembayaran terbaru. Data hanya ditampilkan dan tidak dapat diubah di sini.
         </p>

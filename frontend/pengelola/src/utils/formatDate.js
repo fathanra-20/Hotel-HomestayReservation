@@ -69,17 +69,6 @@ export function formatDayLabel(value) {
   }).format(date).replace(/\./g, '')
 }
 
-export function formatMonthYear(value) {
-  const parsed = parseYmd(value)
-  if (!parsed) return ''
-  const date = new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day))
-  return new Intl.DateTimeFormat('id-ID', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date)
-}
-
 function parseDateTime(value) {
   if (!value) return null
   const date = new Date(value)

@@ -240,23 +240,23 @@ export default function ReservasiPage() {
     <DashboardLayout title="Reservasi" activeNav="reservasi">
       <section>
         <div>
-          <h1 className="text-[30px] font-bold leading-[45px] text-dashboard-ink">Kelola Reservasi</h1>
+          <h1 className="font-display text-[30px] font-bold leading-[45px] text-dashboard-ink">Kelola Reservasi</h1>
           <p className="mt-[4px] text-[14px] font-normal leading-[21px] text-dashboard-muted">
             Pantau, cari, dan perbarui status reservasi pelanggan.
           </p>
         </div>
       </section>
 
-      <section className="mt-4 rounded-[24px] border border-dashboard-line bg-white p-5">
+      <section className="mt-4 rounded-2xl border border-dashboard-line bg-white p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="inline-flex rounded-full bg-surface-track p-1">
+            <div className="inline-flex rounded-md bg-surface-track p-1">
               {VIEW_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => changeView(opt.value)}
-                  className={`h-9 rounded-full px-5 text-sm font-semibold transition ${filterView === opt.value ? 'bg-white text-brand shadow-sm' : 'text-dashboard-muted hover:text-dashboard-ink'}`}
+                  className={`h-9 rounded-md px-5 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-brand/40 ${filterView === opt.value ? 'bg-white text-brand shadow-sm' : 'text-dashboard-muted hover:text-dashboard-ink'}`}
                 >
                   {opt.label}
                 </button>
@@ -268,7 +268,7 @@ export default function ReservasiPage() {
           <button
             type="button"
             onClick={resetFilters}
-            className="h-10 shrink-0 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="h-10 shrink-0 rounded-md border border-line bg-transparent px-4 text-sm font-medium text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40"
           >
             Reset
           </button>
@@ -288,7 +288,7 @@ export default function ReservasiPage() {
                 placeholder="Kode booking atau nama..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className="h-10 w-full min-w-0 rounded-full border border-dashboard-line bg-surface-field px-4 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/40"
+                className="h-10 w-full min-w-0 rounded-md border border-dashboard-line bg-surface-field px-4 pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand/40"
               />
             </div>
           </label>
@@ -323,7 +323,7 @@ export default function ReservasiPage() {
               value={checkInFrom}
               max={checkInTo || undefined}
               onChange={(event) => setCheckInFrom(event.target.value)}
-              className="h-10 w-full min-w-0 rounded-full border border-dashboard-line bg-surface-field px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/40"
+              className="h-10 w-full min-w-0 rounded-md border border-dashboard-line bg-surface-field px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/40"
             />
           </label>
 
@@ -335,7 +335,7 @@ export default function ReservasiPage() {
               value={checkInTo}
               min={checkInFrom || undefined}
               onChange={(event) => setCheckInTo(event.target.value)}
-              className="h-10 w-full min-w-0 rounded-full border border-dashboard-line bg-surface-field px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/40"
+              className="h-10 w-full min-w-0 rounded-md border border-dashboard-line bg-surface-field px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/40"
             />
           </label>
         </div>
@@ -343,12 +343,12 @@ export default function ReservasiPage() {
 
       <section className="mt-4">
         {error ? (
-          <div className="rounded-[24px] border border-dashboard-line bg-white px-[23px] py-[32px] text-center">
-            <p className="text-[13px] text-[#B91C1C]">{error}</p>
+          <div className="rounded-2xl border border-dashboard-line bg-white px-[23px] py-[32px] text-center">
+            <p className="text-[13px] text-danger">{error}</p>
             <button
               type="button"
               onClick={load}
-              className="mt-4 h-10 rounded-full bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover"
+              className="mt-4 h-10 rounded-md bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand/40"
             >
               Coba Lagi
             </button>
@@ -371,7 +371,7 @@ export default function ReservasiPage() {
                     type="button"
                     onClick={() => setPage((current) => Math.max(1, current - 1))}
                     disabled={currentPage <= 1}
-                    className="h-9 rounded-full bg-dashboard-soft px-[14px] text-[12px] font-bold leading-[18px] text-dashboard-deep transition hover:bg-dashboard-line disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-9 rounded-md bg-surface-field px-[14px] text-[12px] font-bold leading-[18px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Sebelumnya
                   </button>
@@ -382,7 +382,7 @@ export default function ReservasiPage() {
                     type="button"
                     onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                     disabled={currentPage >= totalPages}
-                    className="h-9 rounded-full bg-dashboard-soft px-[14px] text-[12px] font-bold leading-[18px] text-dashboard-deep transition hover:bg-dashboard-line disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-9 rounded-md bg-surface-field px-[14px] text-[12px] font-bold leading-[18px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Berikutnya
                   </button>

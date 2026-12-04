@@ -1,49 +1,9 @@
 import { storage } from './storage'
+import { DEMO_ROOMS, DEMO_ROOM_TYPES } from '../mock/demoMasterData'
 
 const STORAGE_KEY = 'tipeKamar'
 
-const SEED_DATA = [
-  {
-    id: 'TK-001',
-    tipeKamar: 'Deluxe',
-    jumlahKamar: 10,
-    hargaPermalam: 750000,
-    description: '',
-    capacity: 2,
-    image: '',
-    fasilitas: ['AC', 'TV', 'WiFi'],
-  },
-  {
-    id: 'TK-002',
-    tipeKamar: 'Superior',
-    jumlahKamar: 8,
-    hargaPermalam: 550000,
-    description: '',
-    capacity: 2,
-    image: '',
-    fasilitas: ['AC', 'TV', 'Water Heater'],
-  },
-  {
-    id: 'TK-003',
-    tipeKamar: 'Suite',
-    jumlahKamar: 4,
-    hargaPermalam: 1200000,
-    description: '',
-    capacity: 4,
-    image: '',
-    fasilitas: ['AC', 'TV', 'WiFi', 'Balkon', 'Mini Bar'],
-  },
-  {
-    id: 'TK-004',
-    tipeKamar: 'Regular',
-    jumlahKamar: 12,
-    hargaPermalam: 400000,
-    description: '',
-    capacity: 2,
-    image: '',
-    fasilitas: ['AC', 'TV', 'WiFi'],
-  },
-]
+const SEED_DATA = DEMO_ROOM_TYPES
 
 // FE↔ERD adapter: accepts Indonesian FE fields and ERD-style aliases.
 function normalizeTipeKamarPayload(payload = {}) {
@@ -54,13 +14,6 @@ function normalizeTipeKamarPayload(payload = {}) {
     capacity: Number(payload.capacity ?? 1),
     image: typeof payload.image === 'string' ? payload.image : '',
   }
-}
-
-function getFacilityIdByName(name) {
-  const facilities = storage.get('fasilitas')
-  if (!Array.isArray(facilities)) return null
-  const found = facilities.find((f) => String(f?.name ?? '').toLowerCase() === String(name ?? '').toLowerCase())
-  return found?.id ?? null
 }
 
 function normalizeItem(item) {
@@ -108,9 +61,7 @@ function readData() {
     storage.set(STORAGE_KEY, SEED_DATA)
     data = SEED_DATA
   }
-  const existingTypes = new Set(data.map((item) => item.tipeKamar))
-  const missing = SEED_DATA.filter((item) => !existingTypes.has(item.tipeKamar))
-  let next = [...data, ...missing].map(normalizeItem)
+  let next = data.map(normalizeItem)
 
   const facilities = storage.get('fasilitas')
   if (Array.isArray(facilities) && facilities.every((item) => item && typeof item.name === 'string')) {
@@ -123,16 +74,7 @@ function readData() {
     }))
   }
 
-  const rooms = storage.get('kamar') ?? [
-    { tipeKamar: 'Deluxe' },
-    { tipeKamar: 'Deluxe' },
-    { tipeKamar: 'Superior' },
-    { tipeKamar: 'Suite' },
-    { tipeKamar: 'Deluxe' },
-    { tipeKamar: 'Suite' },
-    { tipeKamar: 'Superior' },
-    { tipeKamar: 'Regular' },
-  ]
+  const rooms = storage.get('kamar') ?? DEMO_ROOMS
   next = next.map((item) => ({
     ...item,
     jumlahKamar: rooms.filter((room) => room?.tipeKamar === item.tipeKamar).length,
@@ -147,8 +89,6 @@ function readData() {
 function writeData(data) {
   storage.set(STORAGE_KEY, data)
 }
-
-export const TIPE_KAMAR_OPTIONS = ['Deluxe', 'Superior', 'Suite', 'Regular']
 
 export function listTipeKamar() {
   return readData()

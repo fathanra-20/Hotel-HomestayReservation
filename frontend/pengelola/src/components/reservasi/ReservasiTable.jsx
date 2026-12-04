@@ -37,9 +37,9 @@ function TableHeader() {
 
 export default function ReservasiTable({ rows, loading, onOpenDetail }) {
   return (
-    <section className="rounded-[24px] border border-dashboard-line bg-white">
+    <section className="rounded-2xl border border-dashboard-line bg-white">
       <div className="px-[23px] pt-[19px]">
-        <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Reservasi</h2>
+        <h2 className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Reservasi</h2>
         <p className="mt-[2px] text-sm font-normal leading-[16.5px] text-dashboard-muted">
           Pantau dan perbarui status reservasi pelanggan.
         </p>
@@ -79,7 +79,7 @@ export default function ReservasiTable({ rows, loading, onOpenDetail }) {
                     <td className={CELL}><Skeleton className="h-4 w-24" /></td>
                     <td className={CELL}><Skeleton className="h-6 w-20 rounded-full" /></td>
                     <td className={`${CELL} text-center`}>
-                      <Skeleton className="mx-auto h-9 w-16 rounded-full" />
+                      <Skeleton className="mx-auto h-9 w-16 rounded-md" />
                     </td>
                   </tr>
                 ))
@@ -128,7 +128,7 @@ export default function ReservasiTable({ rows, loading, onOpenDetail }) {
                       <button
                         type="button"
                         onClick={() => onOpenDetail(row)}
-                        className="h-9 whitespace-nowrap rounded-full bg-dashboard-soft px-4 text-xs font-bold text-dashboard-deep transition hover:bg-dashboard-line"
+                        className="h-9 whitespace-nowrap rounded-md bg-surface-field px-4 text-xs font-bold text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40"
                       >
                         Detail
                       </button>

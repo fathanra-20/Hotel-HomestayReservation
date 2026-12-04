@@ -11,21 +11,21 @@ export default function KamarDetailModal({ open, item, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-dashboard-ink/40 px-4 py-6">
-      <div className="w-full max-w-[520px] rounded-[24px] border border-dashboard-line bg-white p-6 shadow-xl">
+      <div className="w-full max-w-[520px] rounded-2xl border border-dashboard-line bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Detail Kamar</h2>
+            <h2 className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">Detail Kamar</h2>
             <p className="mt-[2px] text-[11px] leading-[16.5px] text-dashboard-muted">
               Informasi lengkap kamar.
             </p>
           </div>
-          <button type="button" onClick={onClose} className="h-8 rounded-full bg-dashboard-soft px-[12px] text-[11px] font-bold leading-[16.5px] text-dashboard-deep transition hover:bg-dashboard-line">
+          <button type="button" onClick={onClose} className="h-8 rounded-md bg-surface-field px-[12px] text-[11px] font-bold leading-[16.5px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40">
             Tutup
           </button>
         </div>
 
         {item.foto && (
-          <div className="mt-[18px] overflow-hidden rounded-[16px] border border-dashboard-line">
+          <div className="mt-[18px] overflow-hidden rounded-2xl border border-dashboard-line">
             <img src={item.foto} alt={`Foto kamar ${item.nomorKamar}`} className="h-44 w-full object-cover" />
           </div>
         )}

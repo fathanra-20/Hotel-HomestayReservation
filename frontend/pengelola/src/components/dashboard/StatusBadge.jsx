@@ -12,7 +12,7 @@ const TONES = {
   confirmed: 'bg-status-confirmed-bg text-status-confirmed-text',
   pending: 'bg-status-pending-bg text-status-pending-text',
   checked_in: 'bg-status-checkin-bg text-status-checkin-text',
-  completed: 'bg-slate-100 text-slate-600',
+  completed: 'bg-surface-field text-muted',
   cancelled: 'bg-status-cancelled-bg text-status-cancelled-text',
 }
 

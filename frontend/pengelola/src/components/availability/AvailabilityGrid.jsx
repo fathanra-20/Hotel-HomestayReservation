@@ -120,7 +120,7 @@ function Segment({ reservation }) {
       {reservation.endClipped && <Chevron direction="right" />}
       <span className="block truncate text-xs font-semibold">{reservation.user_name}</span>
       <span className="block truncate text-[10px] opacity-70">{reservation.booking_code}</span>
-      <span className="pointer-events-none absolute left-0 top-[calc(100%+6px)] z-50 hidden w-56 rounded-lg border border-dashboard-line bg-white p-3 text-left text-dashboard-ink shadow-lg group-hover:block group-focus-visible:block">
+      <span className="pointer-events-none absolute left-0 top-[calc(100%+6px)] z-50 hidden w-56 rounded-md border border-dashboard-line bg-white p-3 text-left text-dashboard-ink shadow-lg group-hover:block group-focus-visible:block">
         <span className="block truncate font-bold">{reservation.booking_code}</span>
         <span className="mt-1 block truncate text-xs">{reservation.user_name}</span>
         <span className="mt-1 block text-xs">{formatDateNumeric(reservation.check_in)} - {formatDateNumeric(reservation.check_out)}</span>
@@ -137,7 +137,7 @@ export default function AvailabilityGrid({ rooms, reservations, startDate, days 
   const today = todayYmd()
 
   return (
-    <section className="rounded-[24px] border border-dashboard-line bg-white p-5">
+    <section className="rounded-2xl border border-dashboard-line bg-white p-5">
       <p className="mb-3 text-sm font-semibold text-dashboard-ink">{formatRangeLabel(rangeStart, rangeEnd)}</p>
 
       <div className="max-h-[calc(100vh-380px)] min-h-[320px] w-full overflow-y-auto overflow-x-hidden">
@@ -168,10 +168,10 @@ export default function AvailabilityGrid({ rooms, reservations, startDate, days 
                       isToday ? 'bg-dashboard-soft/40 text-dashboard-ink' : 'bg-white text-dashboard-ink'
                     }`}
                   >
-                    <span className={`mx-auto block w-7 rounded-full py-0.5 text-[10px] leading-tight ${isToday ? 'bg-dashboard-soft text-brand' : ''}`}>
+                    <span className={`mx-auto block w-7 rounded-md py-0.5 text-[10px] leading-tight ${isToday ? 'bg-dashboard-soft text-brand' : ''}`}>
                       {formatDayLabel(day)}
                     </span>
-                    <span className={`mx-auto mt-0.5 block w-7 rounded-full py-0.5 text-[11px] font-semibold leading-tight ${isToday ? 'bg-dashboard-soft text-brand' : ''}`}>
+                    <span className={`mx-auto mt-0.5 block w-7 rounded-md py-0.5 text-[11px] font-semibold leading-tight ${isToday ? 'bg-dashboard-soft text-brand' : ''}`}>
                       {day.slice(8, 10)}
                     </span>
                   </th>

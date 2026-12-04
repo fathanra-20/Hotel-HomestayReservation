@@ -21,32 +21,15 @@ function createSvgIcon(children) {
   }
 }
 
-export const AirConditionerIcon = createSvgIcon([
-  el('rect', { x: 3, y: 4, width: 18, height: 8, rx: 2 }),
-  el('path', { d: 'M7 8h10' }),
-  el('path', { d: 'M7 16c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0' }),
-])
-
-export const TvIcon = createSvgIcon([
-  el('rect', { x: 3, y: 4, width: 18, height: 12, rx: 2 }),
-  el('path', { d: 'M8 20h8M12 16v4' }),
+export const AudioIcon = createSvgIcon([
+  el('path', { d: 'M4 10h4l5-4v12l-5-4H4z' }),
+  el('path', { d: 'M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12' }),
 ])
 
 export const WifiIcon = createSvgIcon([
   el('path', { d: 'M5 12.5a10 10 0 0 1 14 0' }),
   el('path', { d: 'M8.5 16a5 5 0 0 1 7 0' }),
   el('circle', { cx: 12, cy: 19, r: 1 }),
-])
-
-export const WaterHeaterIcon = createSvgIcon([
-  el('path', { d: 'M12 3c2 3 5 4.5 5 8.5a5 5 0 0 1-10 0C7 9 8.5 7 10 5.5c.4 1.4 1.2 2.2 2 2.5.6-2 .6-3.5 0-5Z' }),
-])
-
-export const BalconyIcon = createSvgIcon([
-  el('path', { d: 'M4 21V8h16v13' }),
-  el('path', { d: 'M4 12h16' }),
-  el('path', { d: 'M8 8V4M16 8V4M12 4v4' }),
-  el('path', { d: 'M7 21v-6M12 21v-6M17 21v-6' }),
 ])
 
 export const GamepadIcon = createSvgIcon([
@@ -56,9 +39,10 @@ export const GamepadIcon = createSvgIcon([
   el('circle', { cx: 18, cy: 13, r: 1 }),
 ])
 
-export const MinibarIcon = createSvgIcon([
-  el('path', { d: 'M5 4h14l-7 8v6' }),
-  el('path', { d: 'M9 21h6' }),
+export const ButlerIcon = createSvgIcon([
+  el('path', { d: 'M4 17h16M6 17a6 6 0 0 1 12 0M3 21h18' }),
+  el('path', { d: 'M12 5v2' }),
+  el('circle', { cx: 12, cy: 4, r: 1 }),
 ])
 
 export const PoolIcon = createSvgIcon([
@@ -67,34 +51,25 @@ export const PoolIcon = createSvgIcon([
   el('path', { d: 'M7 4v8M13 4v8M7 7h6' }),
 ])
 
-export const ParkingIcon = createSvgIcon([
-  el('circle', { cx: 12, cy: 12, r: 9 }),
-  el('path', { d: 'M9 16V8h4a3 3 0 0 1 0 6H9' }),
+export const OceanViewIcon = createSvgIcon([
+  el('circle', { cx: 17, cy: 7, r: 2.5 }),
+  el('path', { d: 'M2 14h20M2 17c2 0 2-1.5 4-1.5S8 17 10 17s2-1.5 4-1.5S16 17 18 17s2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5S8 21 10 21s2-1.5 4-1.5S16 21 18 21s2-1.5 4-1.5' }),
 ])
 
 export const GymIcon = createSvgIcon([
   el('path', { d: 'M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12' }),
 ])
 
-export const BreakfastIcon = createSvgIcon([
-  el('path', { d: 'M4 9h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z' }),
-  el('path', { d: 'M17 10h1a3 3 0 0 1 0 6h-1' }),
-  el('path', { d: 'M4 21h16' }),
-  el('path', { d: 'M8 3v3M12 3v3' }),
+export const FoodIcon = createSvgIcon([
+  el('circle', { cx: 13, cy: 13, r: 7 }),
+  el('circle', { cx: 13, cy: 13, r: 3.5 }),
+  el('path', { d: 'M3 3v7M1.5 3v3a1.5 1.5 0 0 0 3 0V3M3 9v12' }),
+  el('path', { d: 'M21 3c-2 2-3 5-3 8h3V3M21 11v10' }),
 ])
 
-export const LaundryIcon = createSvgIcon([
-  el('rect', { x: 4, y: 3, width: 16, height: 18, rx: 2 }),
-  el('circle', { cx: 12, cy: 14, r: 4 }),
-  el('circle', { cx: 12, cy: 14, r: 1.5 }),
-  el('path', { d: 'M8 7h.01M12 7h.01' }),
-])
-
-export const ElevatorIcon = createSvgIcon([
-  el('rect', { x: 4, y: 3, width: 16, height: 18, rx: 2 }),
-  el('path', { d: 'M12 3v18' }),
-  el('path', { d: 'm7 10 1.5-2L10 10' }),
-  el('path', { d: 'm14 14 1.5 2L17 14' }),
+export const CoffeeIcon = createSvgIcon([
+  el('path', { d: 'M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z' }),
+  el('path', { d: 'M17 10h1a3 3 0 0 1 0 6h-1M3 21h17M8 3c0 1 1 1 1 2M12 3c0 1 1 1 1 2' }),
 ])
 
 export const SpaIcon = createSvgIcon([
@@ -102,36 +77,28 @@ export const SpaIcon = createSvgIcon([
   el('path', { d: 'M12 21V9' }),
 ])
 
-export const PetIcon = createSvgIcon([
-  el('circle', { cx: 8, cy: 8, r: 1.5 }),
-  el('circle', { cx: 12, cy: 6, r: 1.5 }),
-  el('circle', { cx: 16, cy: 8, r: 1.5 }),
-  el('path', { d: 'M7 15c0-2 2-3 5-3s5 1 5 3-2 4-5 4-5-2-5-4Z' }),
+export const BathtubIcon = createSvgIcon([
+  el('path', { d: 'M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-2Z' }),
+  el('path', { d: 'M5 12V6a3 3 0 0 1 6 0M7 20v1M17 20v1' }),
 ])
 
-export const SafeIcon = createSvgIcon([
-  el('rect', { x: 3, y: 11, width: 18, height: 9, rx: 2 }),
-  el('path', { d: 'M7 11V8a5 5 0 0 1 10 0v3' }),
-  el('circle', { cx: 12, cy: 15, r: 1 }),
+export const GenericFacilityIcon = createSvgIcon([
+  el('path', { d: 'm12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z' }),
+  el('path', { d: 'm19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z' }),
 ])
 
 export const FACILITY_ICONS = [
-  { key: 'ac', label: 'AC', Icon: AirConditionerIcon },
-  { key: 'tv', label: 'TV', Icon: TvIcon },
+  { key: 'audio', label: 'Audio', Icon: AudioIcon },
   { key: 'wifi', label: 'WiFi', Icon: WifiIcon },
-  { key: 'water-heater', label: 'Water Heater', Icon: WaterHeaterIcon },
-  { key: 'balcony', label: 'Balkon', Icon: BalconyIcon },
   { key: 'gamepad', label: 'Hiburan', Icon: GamepadIcon },
-  { key: 'minibar', label: 'Mini Bar', Icon: MinibarIcon },
+  { key: 'butler', label: 'Layanan Butler', Icon: ButlerIcon },
   { key: 'pool', label: 'Kolam Renang', Icon: PoolIcon },
-  { key: 'parking', label: 'Parkir', Icon: ParkingIcon },
+  { key: 'ocean-view', label: 'Pemandangan Laut', Icon: OceanViewIcon },
   { key: 'gym', label: 'Gym', Icon: GymIcon },
-  { key: 'breakfast', label: 'Sarapan', Icon: BreakfastIcon },
-  { key: 'laundry', label: 'Laundry', Icon: LaundryIcon },
-  { key: 'elevator', label: 'Lift', Icon: ElevatorIcon },
+  { key: 'breakfast', label: 'Sarapan', Icon: FoodIcon },
+  { key: 'coffee', label: 'Kopi / Teh', Icon: CoffeeIcon },
   { key: 'spa', label: 'Spa', Icon: SpaIcon },
-  { key: 'pet', label: 'Hewan Peliharaan', Icon: PetIcon },
-  { key: 'safe', label: 'Brankas', Icon: SafeIcon },
+  { key: 'bathtub', label: 'Bathtub', Icon: BathtubIcon },
 ]
 
 export const FACILITY_ICON_MAP = FACILITY_ICONS.reduce((map, option) => {
@@ -140,9 +107,5 @@ export const FACILITY_ICON_MAP = FACILITY_ICONS.reduce((map, option) => {
 }, {})
 
 export function getFacilityIcon(key) {
-  return FACILITY_ICON_MAP[key]?.Icon ?? FACILITY_ICONS[0].Icon
-}
-
-export function getFacilityLabel(key) {
-  return FACILITY_ICON_MAP[key]?.label ?? FACILITY_ICONS[0].label
+  return FACILITY_ICON_MAP[key]?.Icon ?? GenericFacilityIcon
 }

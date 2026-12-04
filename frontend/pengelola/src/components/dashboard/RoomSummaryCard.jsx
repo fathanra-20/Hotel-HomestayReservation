@@ -10,9 +10,9 @@ export default function RoomSummaryCard({ summary, to }) {
   const total = summary.segments.reduce((sum, segment) => sum + parseInt(segment.count, 10), 0)
 
   return (
-    <section className="relative rounded-[24px] border border-dashboard-line bg-white">
+    <section className="relative rounded-2xl border border-dashboard-line bg-white">
       <div className="px-6 pt-6">
-        <h3 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">
+        <h3 className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">
           Ringkasan Kamar
         </h3>
         <p className="mt-[2px] text-sm font-normal leading-[21px] text-dashboard-muted">
@@ -48,14 +48,14 @@ export default function RoomSummaryCard({ summary, to }) {
           </p>
         </div>
 
-        <div className="mt-4 flex h-[10px] w-full gap-[3px] rounded-full bg-dashboard-soft">
+        <div className="mt-4 flex h-[10px] w-full gap-[3px] rounded-md bg-dashboard-soft">
           {summary.segments.map((segment) => {
             const count = parseInt(segment.count, 10)
             return (
               <span
                 key={segment.id}
                 title={segment.count}
-                className={`h-[10px] min-w-0 rounded-full ${TONES[segment.tone] ?? TONES.brand} cursor-pointer`}
+                className={`h-[10px] min-w-0 rounded-md ${TONES[segment.tone] ?? TONES.brand} cursor-pointer`}
                 style={{ flex: `${segment.flex ?? 1} 1 0%` }}
               />
             )
@@ -68,7 +68,7 @@ export default function RoomSummaryCard({ summary, to }) {
             return (
               <div key={segment.id} className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <span className={`h-2 w-2 rounded-[3px] ${TONES[segment.tone] ?? TONES.brand}`} />
+                  <span className={`h-2 w-2 rounded-sm ${TONES[segment.tone] ?? TONES.brand}`} />
                   <span className="text-sm font-normal leading-[21px] text-dashboard-muted">
                     {segment.label}
                   </span>

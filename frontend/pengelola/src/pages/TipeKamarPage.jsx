@@ -73,7 +73,7 @@ export default function TipeKamarPage() {
       <section>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-[30px] font-bold leading-[45px] text-dashboard-ink">Tipe Kamar</h1>
+            <h1 className="font-display text-[30px] font-bold leading-[45px] text-dashboard-ink">Tipe Kamar</h1>
             <p className="mt-[4px] text-[14px] font-normal leading-[21px] text-dashboard-muted">
               Kelola tipe kamar, tarif, kapasitas, dan fasilitas.
             </p>
@@ -81,7 +81,7 @@ export default function TipeKamarPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="h-10 w-fit rounded-full bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover"
+            className="h-10 w-fit rounded-md bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand/40"
           >
             Tambah Tipe Kamar
           </button>

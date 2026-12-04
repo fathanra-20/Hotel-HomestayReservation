@@ -11,7 +11,7 @@ const DAYS = 7
 
 function CalendarSkeleton() {
   return (
-    <section className="rounded-[24px] border border-dashboard-line bg-white p-5">
+    <section className="rounded-2xl border border-dashboard-line bg-white p-5">
       <Skeleton className="mb-4 h-5 w-40" />
       <div className="grid gap-2">
         {Array.from({ length: 6 }).map((_, index) => (
@@ -32,7 +32,7 @@ export default function AvailabilityPage() {
 
   useEffect(() => {
     const previousTitle = document.title
-    document.title = 'Ketersediaan Kamar - ReserveHotel'
+    document.title = 'Ketersediaan Kamar - RISE'
     return () => {
       document.title = previousTitle
     }
@@ -47,7 +47,7 @@ export default function AvailabilityPage() {
     <DashboardLayout title="Ketersediaan Kamar" activeNav="ketersediaan">
       <div className="flex flex-col gap-4">
         <section>
-          <h1 className="text-[30px] font-bold leading-[45px] text-dashboard-ink">Ketersediaan Kamar</h1>
+          <h1 className="font-display text-[30px] font-bold leading-[45px] text-dashboard-ink">Ketersediaan Kamar</h1>
           <p className="mt-[4px] text-[14px] font-normal leading-[21px] text-dashboard-muted">
             Pantau kamar terisi dan kosong per tanggal.
           </p>
@@ -65,18 +65,18 @@ export default function AvailabilityPage() {
         />
 
         {error ? (
-          <div className="rounded-[24px] border border-dashboard-line bg-white px-[23px] py-[32px] text-center">
+          <div className="rounded-2xl border border-dashboard-line bg-white px-[23px] py-[32px] text-center">
             <p className="text-[13px] text-danger">{error}</p>
-            <button type="button" onClick={retry} className="mt-4 h-10 rounded-full bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover">
+            <button type="button" onClick={retry} className="mt-4 h-10 rounded-md bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand/40">
               Coba Lagi
             </button>
           </div>
         ) : loading ? (
           <CalendarSkeleton />
         ) : data.rooms.length === 0 ? (
-          <div className="rounded-[24px] border border-dashboard-line bg-white px-[23px] py-[32px] text-center">
+          <div className="rounded-2xl border border-dashboard-line bg-white px-[23px] py-[32px] text-center">
             <p className="text-sm text-dashboard-muted">Tidak ada kamar untuk filter ini</p>
-            <button type="button" onClick={resetFilter} className="mt-4 h-10 rounded-full bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover">
+            <button type="button" onClick={resetFilter} className="mt-4 h-10 rounded-md bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand/40">
               Reset Filter
             </button>
           </div>

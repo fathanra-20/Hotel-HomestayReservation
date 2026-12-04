@@ -8,7 +8,7 @@ import { formatDateNumeric } from '../../utils/formatDate'
 
 const ACTION_TONES = {
   primary: 'bg-brand text-white hover:bg-brand-hover',
-  danger: 'bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2]',
+  danger: 'bg-danger text-white hover:brightness-95',
 }
 
 function InfoRow({ label, children }) {
@@ -51,7 +51,7 @@ export default function ReservasiDetailDrawer({ open, item, onClose, onAction, o
         role="dialog"
         aria-modal="true"
         aria-labelledby="reservasi-detail-title"
-        className="absolute inset-y-0 right-0 flex w-full max-w-[460px] flex-col bg-white shadow-xl"
+        className="absolute inset-y-0 right-0 flex w-full max-w-[460px] flex-col rounded-l-2xl bg-surface shadow-xl"
       >
         <div className="shrink-0 border-b border-dashboard-line px-6 py-5">
           <div className="flex items-start justify-between gap-4">
@@ -60,7 +60,7 @@ export default function ReservasiDetailDrawer({ open, item, onClose, onAction, o
                 Detail Reservasi
               </p>
               <div className="mt-[4px] flex flex-wrap items-center gap-2">
-                <h2 id="reservasi-detail-title" className="text-[18px] font-bold leading-[27px] text-dashboard-ink">
+                <h2 id="reservasi-detail-title" className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">
                   {item.booking_code}
                 </h2>
                 <ReservasiStatusBadge status={item.status} />
@@ -70,7 +70,7 @@ export default function ReservasiDetailDrawer({ open, item, onClose, onAction, o
               type="button"
               onClick={onClose}
               aria-label="Tutup"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-dashboard-muted transition hover:bg-dashboard-soft hover:text-dashboard-ink"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-dashboard-muted transition hover:bg-dashboard-soft hover:text-dashboard-ink focus:outline-none focus:ring-2 focus:ring-brand/40"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />
@@ -91,7 +91,7 @@ export default function ReservasiDetailDrawer({ open, item, onClose, onAction, o
 
           <section className="mt-6">
             <h3 className="text-[12px] font-bold uppercase leading-[18px] tracking-[1px] text-dashboard-muted">Kamar</h3>
-            <div className="mt-[10px] overflow-hidden rounded-[16px] border border-dashboard-line">
+            <div className="mt-[10px] overflow-hidden rounded-2xl border border-dashboard-line">
               {item.room_image ? (
                 <img src={item.room_image} alt={`Foto kamar ${item.room_number}`} className="h-40 w-full object-cover" />
               ) : (
@@ -178,12 +178,12 @@ export default function ReservasiDetailDrawer({ open, item, onClose, onAction, o
         </div>
 
         {(actions.length > 0 || isCashPending) && (
-          <div className="shrink-0 flex flex-wrap justify-end gap-2 border-t border-slate-200 px-6 py-4">
+          <div className="shrink-0 flex flex-wrap justify-end gap-2 border-t border-line px-6 py-4">
             {isCashPending && (
               <button
                 type="button"
                 onClick={() => onRecordCashPayment(item)}
-                className={`h-10 rounded-full px-[18px] text-[12px] font-bold leading-[18px] transition ${ACTION_TONES.primary}`}
+                className={`h-10 rounded-md px-[18px] text-[12px] font-bold leading-[18px] transition focus:outline-none focus:ring-2 focus:ring-brand/40 ${ACTION_TONES.primary}`}
               >
                 Catat Pembayaran
               </button>
@@ -196,7 +196,7 @@ export default function ReservasiDetailDrawer({ open, item, onClose, onAction, o
                 aria-disabled={action.disabled || undefined}
                 title={action.disabled ? action.disabledReason : action.label}
                 onClick={() => onAction(item, action.next)}
-                className={`h-10 rounded-full px-[18px] text-[12px] font-bold leading-[18px] transition ${
+                className={`h-10 rounded-md px-[18px] text-[12px] font-bold leading-[18px] transition focus:outline-none focus:ring-2 focus:ring-brand/40 ${
                   action.disabled
                     ? 'cursor-not-allowed bg-dashboard-soft text-dashboard-muted'
                     : ACTION_TONES[action.tone]

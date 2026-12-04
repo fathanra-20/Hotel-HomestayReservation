@@ -5,9 +5,9 @@ const GRID = 'grid grid-cols-[minmax(96px,1.1fr)_minmax(120px,1.3fr)_minmax(84px
 
 export default function ReservationTable({ rows, totalToday = rows.length, to }) {
   return (
-    <section className="relative rounded-[24px] border border-dashboard-line bg-white">
+    <section className="relative rounded-2xl border border-dashboard-line bg-white">
       <div className="px-[23px] pt-[19px]">
-        <h3 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">
+        <h3 className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">
           Reservasi Terbaru
         </h3>
         <p className="mt-[2px] text-sm font-normal leading-[21px] text-dashboard-muted">
@@ -26,7 +26,7 @@ export default function ReservationTable({ rows, totalToday = rows.length, to })
       <div className="px-[23px] mt-[18px]">
         <div className="overflow-x-auto">
           <div className="min-w-[640px]">
-            <div className={`${GRID} h-[36px] rounded-[10px] bg-dashboard-soft text-sm font-semibold leading-[21px] text-dashboard-muted`}>
+            <div className={`${GRID} h-[36px] rounded-md bg-dashboard-soft text-sm font-semibold leading-[21px] text-dashboard-muted`}>
               <span>ID Reservasi</span>
               <span>Pelanggan</span>
               <span>Kamar</span>

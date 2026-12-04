@@ -8,12 +8,12 @@ export default function StatCard({
   valueClassName = '',
   to,
 }) {
-  const hintColor = hintTone === 'warning' ? 'text-[#B45309]' : 'text-dashboard-muted'
-  const className = 'flex h-[144px] w-full min-w-0 flex-col items-center overflow-hidden rounded-[22px] border border-dashboard-line bg-white px-[19px] text-center'
+  const hintColor = hintTone === 'warning' ? 'text-status-pending-text' : 'text-dashboard-muted'
+  const className = 'flex h-[144px] w-full min-w-0 flex-col items-center overflow-hidden rounded-2xl border border-line bg-surface px-[19px] text-center'
 
   const content = (
     <>
-      <p className="mt-[15px] max-w-full text-[12px] font-semibold leading-[18px] text-dashboard-muted">
+      <p className="mt-[15px] max-w-full font-display text-[12px] font-semibold leading-[18px] text-dashboard-muted">
         {label}
       </p>
       <p className={`mt-[12px] font-bold text-dashboard-ink ${valueClassName || 'text-[30px] leading-[45px]'}`}>
@@ -27,7 +27,7 @@ export default function StatCard({
 
   if (to) {
     return (
-      <Link to={to} className={`${className} transition hover:border-dashboard-available focus:outline-none focus:ring-2 focus:ring-brand/20`}>
+      <Link to={to} className={`${className} transition hover:border-accent focus:outline-none focus:ring-2 focus:ring-brand/40`}>
         {content}
       </Link>
     )

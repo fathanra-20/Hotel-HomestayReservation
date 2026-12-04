@@ -8,9 +8,9 @@ const money = new Intl.NumberFormat('id-ID', {
 
 export default function TipeKamarTable({ rows, onEdit, onDelete, onDetail }) {
   return (
-    <section className="rounded-[24px] border border-dashboard-line bg-white">
+    <section className="rounded-2xl border border-dashboard-line bg-white">
       <div className="px-[23px] pt-[19px]">
-        <h2 className="text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Tipe Kamar</h2>
+        <h2 className="font-display text-[18px] font-bold leading-[27px] text-dashboard-ink">Daftar Tipe Kamar</h2>
         <p className="mt-[2px] text-sm font-normal leading-[16.5px] text-dashboard-muted">
           Kelola tipe kamar, jumlah kamar, tarif, dan fasilitas.
         </p>
@@ -18,7 +18,7 @@ export default function TipeKamarTable({ rows, onEdit, onDelete, onDetail }) {
 
       <div className="mx-[15px] mt-[18px] overflow-x-auto">
         <div className="min-w-[760px]">
-          <div className="grid grid-cols-[minmax(140px,1.2fr)_minmax(90px,0.7fr)_minmax(90px,0.7fr)_minmax(120px,1fr)_minmax(180px,1.8fr)_minmax(130px,1fr)] items-center gap-3 rounded-[10px] bg-dashboard-soft px-[8px] py-[10px] text-sm font-semibold leading-[16.5px] text-dashboard-muted">
+          <div className="grid grid-cols-[minmax(140px,1.2fr)_minmax(90px,0.7fr)_minmax(90px,0.7fr)_minmax(120px,1fr)_minmax(180px,1.8fr)_minmax(130px,1fr)] items-center gap-3 rounded-md bg-dashboard-soft px-[8px] py-[10px] text-sm font-semibold leading-[16.5px] text-dashboard-muted">
             <span>Tipe Kamar</span>
             <span>Kapasitas</span>
             <span>Jumlah</span>
@@ -29,7 +29,7 @@ export default function TipeKamarTable({ rows, onEdit, onDelete, onDetail }) {
 
           <div className="mt-[8px]">
             {rows.length === 0 ? (
-              <div className="rounded-[10px] bg-dashboard-soft px-[8px] py-[16px] text-sm text-dashboard-muted">
+              <div className="rounded-md bg-dashboard-soft px-[8px] py-[16px] text-sm text-dashboard-muted">
                 Belum Ada Data Tipe Kamar.
               </div>
             ) : (
@@ -51,7 +51,7 @@ export default function TipeKamarTable({ rows, onEdit, onDelete, onDetail }) {
                   <span className="flex flex-wrap gap-1">
                     {row.fasilitas.length > 0 ? (
                       row.fasilitas.map((item) => (
-                        <Badge key={item} className="bg-dashboard-soft text-dashboard-deep text-sm leading-[21px]">
+                        <Badge key={item} className="!rounded-md bg-dashboard-soft text-dashboard-deep text-sm leading-[21px]">
                           {item}
                         </Badge>
                       ))
@@ -63,14 +63,14 @@ export default function TipeKamarTable({ rows, onEdit, onDelete, onDetail }) {
                     <button
                       type="button"
                       onClick={() => onEdit(row)}
-                      className="h-8 rounded-full bg-dashboard-soft px-[12px] text-sm font-bold leading-[16.5px] text-dashboard-deep transition hover:bg-dashboard-line"
+                      className="h-8 rounded-md bg-surface-field px-[12px] text-sm font-bold leading-[16.5px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => onDelete(row)}
-                      className="h-8 rounded-full bg-[#FEF2F2] px-[12px] text-sm font-bold leading-[16.5px] text-[#B91C1C] transition hover:bg-[#FEE2E2]"
+                      className="h-8 rounded-md bg-danger px-[12px] text-sm font-bold leading-[16.5px] text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-brand/40"
                     >
                       Hapus
                     </button>

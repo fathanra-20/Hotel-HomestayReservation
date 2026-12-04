@@ -54,7 +54,7 @@ export default function FasilitasPage() {
 
   useEffect(() => {
     const previousTitle = document.title
-    document.title = 'Kelola Fasilitas - ReserveHotel'
+    document.title = 'Kelola Fasilitas - RISE'
     return () => {
       document.title = previousTitle
     }
@@ -172,7 +172,7 @@ export default function FasilitasPage() {
       <section>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-[30px] font-bold leading-[45px] text-dashboard-ink">Kelola Fasilitas</h1>
+            <h1 className="font-display text-[30px] font-bold leading-[45px] text-dashboard-ink">Kelola Fasilitas</h1>
             <p className="mt-[4px] text-[14px] font-normal leading-[21px] text-dashboard-muted">
               Atur daftar fasilitas yang dapat dipasang pada tipe kamar.
             </p>
@@ -180,14 +180,14 @@ export default function FasilitasPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="h-10 w-fit rounded-full bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover"
+            className="h-10 w-fit rounded-md bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand/40"
           >
             Tambah Fasilitas
           </button>
         </div>
       </section>
 
-      <section className="mt-6 rounded-[24px] border border-dashboard-line bg-white p-4 sm:p-5">
+      <section className="mt-6 rounded-2xl border border-dashboard-line bg-white p-4 sm:p-5">
         <div className="grid gap-4 items-end md:grid-cols-[minmax(0,1fr)_auto]">
           <label className="block">
             <span className="mb-1.5 block text-xs font-medium text-slate-600">Cari fasilitas</span>
@@ -210,7 +210,7 @@ export default function FasilitasPage() {
                 placeholder="Cari nama fasilitas..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30"
+                className="h-10 w-full rounded-md border border-line bg-surface-field pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand/40"
               />
             </div>
           </label>
@@ -218,7 +218,7 @@ export default function FasilitasPage() {
           <button
             type="button"
             onClick={resetSearch}
-            className="h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="h-10 rounded-md border border-line bg-transparent px-4 text-sm font-medium text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40"
           >
             Reset
           </button>
@@ -227,12 +227,12 @@ export default function FasilitasPage() {
 
       <section className="mt-6">
         {error ? (
-          <div className="rounded-[24px] border border-dashboard-line bg-white px-[23px] py-[32px] text-center">
-            <p className="text-[13px] text-[#B91C1C]">{error}</p>
+          <div className="rounded-2xl border border-dashboard-line bg-white px-[23px] py-[32px] text-center">
+            <p className="text-[13px] text-danger">{error}</p>
             <button
               type="button"
               onClick={load}
-              className="mt-4 h-10 rounded-full bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover"
+              className="mt-4 h-10 rounded-md bg-brand px-[18px] text-[12px] font-bold leading-[18px] text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand/40"
             >
               Coba Lagi
             </button>
@@ -258,7 +258,7 @@ export default function FasilitasPage() {
                     type="button"
                     onClick={() => setPage((current) => Math.max(1, current - 1))}
                     disabled={currentPage <= 1}
-                    className="h-9 rounded-full bg-dashboard-soft px-[14px] text-[12px] font-bold leading-[18px] text-dashboard-deep transition hover:bg-dashboard-line disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-9 rounded-md bg-surface-field px-[14px] text-[12px] font-bold leading-[18px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Sebelumnya
                   </button>
@@ -269,7 +269,7 @@ export default function FasilitasPage() {
                     type="button"
                     onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                     disabled={currentPage >= totalPages}
-                    className="h-9 rounded-full bg-dashboard-soft px-[14px] text-[12px] font-bold leading-[18px] text-dashboard-deep transition hover:bg-dashboard-line disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-9 rounded-md bg-surface-field px-[14px] text-[12px] font-bold leading-[18px] text-ink transition hover:bg-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Berikutnya
                   </button>
