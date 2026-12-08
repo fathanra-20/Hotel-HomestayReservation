@@ -25,7 +25,14 @@ services:
     container_name: hotel_backend
     restart: unless-stopped
     working_dir: /var/www/html
-    command: sh -c "docker-php-ext-install pdo_mysql && php artisan serve --host=0.0.0.0 --port=8000"
+    command: sh -c "docker-php-ext-install pdo_mysql >/dev/null 2>&1; php artisan serve --host=0.0.0.0 --port=8000"
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-hotel_reservation}
+      DB_USERNAME: ${DB_USERNAME:-hotel_user}
+      DB_PASSWORD: ${DB_PASSWORD:-secret_password_123}
     volumes:
       - ./backend:/var/www/html
     ports:
@@ -36,29 +43,16 @@ services:
     networks:
       - hotel_net
 
-  frontend-pelanggan:
+  frontend:
     image: node:20-alpine
-    container_name: hotel_fe_pelanggan
+    container_name: hotel_frontend
     restart: unless-stopped
     working_dir: /app
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
     volumes:
-      - ./frontend/pelanggan:/app
+      - ./frontend:/app
     ports:
-      - "5173:5173"
-    networks:
-      - hotel_net
-
-  frontend-pengelola:
-    image: node:20-alpine
-    container_name: hotel_fe_pengelola
-    restart: unless-stopped
-    working_dir: /app
-    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5174"
-    volumes:
-      - ./frontend/pengelola:/app
-    ports:
-      - "5174:5174"
+      - "${FRONTEND_PORT:-5173}:5173"
     networks:
       - hotel_net
 

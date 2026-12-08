@@ -1,58 +1,89 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Hotel Homestay Reservation — Backend API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend Laravel 13 (API, Laravel Sanctum) untuk manajemen master data kamar, tipe kamar, dan fasilitas, dengan autentikasi dan pembagian hak akses. Frontend gabungan ada di `frontend/` (satu aplikasi Vite: area pelanggan di `/`, panel pengelola di `/admin/*`); backend melayaninya lewat JSON API.
 
-## About Laravel
+Fitur prioritas: Login → Hashing → Hak akses → CRUD Kamar → CRUD Tipe Kamar → CRUD Fasilitas.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Persyaratan
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP >= 8.3 (ekstensi `mbstring, xml, curl, zip, pdo_mysql, bcmath, gd, intl, fileinfo`)
+- Composer 2
+- MySQL / MariaDB
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalasi lokal (< 10 langkah)
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+# edit .env: DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD, kredensial admin
+php artisan migrate --fresh --seed
+php artisan storage:link
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka `http://localhost:8000`. API tersedia di `http://localhost:8000/api`.
 
-## Contributing
+> Pada repo ini tersedia `compose.yaml` di root untuk menjalankan MariaDB + frontend dev. Jika memakai container, set `DB_HOST=127.0.0.1` dan `DB_PORT=3307` (port yang dipetakan) atau sesuaikan dengan setup Anda.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Akun default (dari seeder)
 
-## Code of Conduct
+| Role | Email | Password |
+|---|---|---|
+| admin | `admin@example.com` | `password` |
+| receptionist | `receptionist@example.com` | `password` |
+| customer | `customer@example.com` | `password` |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Ganti melalui variabel `ADMIN_*`, `RECEPTIONIST_*`, `CUSTOMER_*` di `.env` sebelum deploy.
 
-## Security Vulnerabilities
+## Hak akses
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- `admin`: semua CRUD master data.
+- `receptionist`: lihat master data.
+- `customer`: lihat master data.
+- Tanpa login: `401`. Role tidak berhak: `403`.
 
-## License
+## Endpoint utama
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+POST   /api/login         POST /api/register      POST /api/logout      GET /api/me
+GET    /api/kamar         GET  /api/kamar/{id}    POST /api/kamar       PUT/PATCH/DELETE /api/kamar/{id}
+GET    /api/tipe-kamar    GET  /api/tipe-kamar/{id}  ...
+GET    /api/fasilitas     GET  /api/fasilitas/{id}   ...
+```
+
+Dokumentasi lengkap ada di folder [`docs/`](docs/):
+
+- [`docs/CLICK_FLOW.md`](docs/CLICK_FLOW.md) — alur klik frontend → API
+- [`docs/ROUTES.md`](docs/ROUTES.md) — daftar route + middleware
+- [`docs/DATABASE.md`](docs/DATABASE.md) — tabel, kolom, relasi
+- [`docs/FRONTEND_MERGE.md`](docs/FRONTEND_MERGE.md) — penggabungan frontend jadi satu aplikasi
+- [`docs/DEPLOY.md`](docs/DEPLOY.md) — deploy VPS / Docker
+- [`docs/HANDOVER.md`](docs/HANDOVER.md) — status & asumsi
+
+## Testing
+
+```bash
+php artisan test
+```
+
+Test memakai database terpisah (`hotel_reservation_test`) sesuai `phpunit.xml`.
+
+## Deploy
+
+Lihat [`docs/DEPLOY.md`](docs/DEPLOY.md). Tersedia `Dockerfile`, `docker-compose.yml`, dan `deploy.sh`.
+
+## Struktur singkat
+
+```
+app/Http/Controllers/     controller tipis per fitur
+app/Http/Requests/        validasi (FormRequest)
+app/Http/Resources/       bentuk respons (JsonResource)
+app/Http/Middleware/      middleware role
+app/Models/               User, TipeKamar, Kamar, Fasilitas
+database/migrations/      skema
+database/seeders/         akun + master data
+routes/api.php            endpoint JSON
+docs/                     dokumentasi handover
+```

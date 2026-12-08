@@ -1,4 +1,0 @@
-- **Aturan Branching:**
-  - `main` — Production (kode stabil yang ter-deploy ke VPS)
-  - `dev` — Staging / Integrasi (gabungan fitur sebelum masuk `main`)
-  - `feat/*` — Branch kerja masing-masing anggota (contoh: `feat/auth`, `feat/booking`, `feat/ui-customer`)
