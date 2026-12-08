@@ -1,0 +1,22 @@
+{$APP_DOMAIN:localhost} {
+    encode gzip zstd
+
+    # 1. REST API Backend (Laravel)
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+
+    # 2. Frontend Pengelola (/admin)
+    handle_path /admin* {
+        root * /srv/pengelola
+        try_files {path} /index.html
+        file_server
+    }
+
+    # 3. Frontend Pelanggan (Root /)
+    handle {
+        root * /srv/pelanggan
+        try_files {path} /index.html
+        file_server
+    }
+}
