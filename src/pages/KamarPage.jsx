@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import Toast from '../components/ui/Toast'
 import FilterSelect from '../components/ui/FilterSelect'
@@ -6,12 +6,12 @@ import KamarDetailModal from '../components/kamar/KamarDetailModal'
 import KamarFormModal from '../components/kamar/KamarFormModal'
 import KamarTable from '../components/kamar/KamarTable'
 import DashboardLayout from '../layouts/DashboardLayout'
-import { listTipeKamar } from '../services/tipeKamarService'
+import { listRoomTypes } from '../services/tipeKamarService'
 import {
-  createKamar,
-  deleteKamar,
-  listKamar,
-  updateKamar,
+  createRoom,
+  deleteRoom,
+  listRooms,
+  updateRoom,
 } from '../services/kamarService'
 
 const PAGE_SIZE = 8
@@ -30,14 +30,14 @@ export default function KamarPage() {
   const [filterStatus, setFilterStatus] = useState('all')
   const [page, setPage] = useState(1)
 
-  const tipeOptions = listTipeKamar()
+  const tipeOptions = listRoomTypes()
 
   function load() {
     setLoading(true)
     setError('')
     window.setTimeout(() => {
       try {
-        setRows(listKamar())
+        setRows(listRooms())
       } catch {
         setError('Gagal memuat data kamar.')
       } finally {
@@ -77,7 +77,7 @@ export default function KamarPage() {
   }, [search, filterType, filterStatus])
 
   function refresh() {
-    setRows(listKamar())
+    setRows(listRooms())
   }
 
   function openCreate() {
@@ -98,10 +98,10 @@ export default function KamarPage() {
   function handleSubmit(values) {
     try {
       if (editing) {
-        updateKamar(editing.id, values)
+        updateRoom(editing.id, values)
         setToast('Data Berhasil Di Simpan')
       } else {
-        createKamar(values)
+        createRoom(values)
         setToast('Data Berhasil Di Simpan')
       }
       closeForm()
@@ -118,7 +118,7 @@ export default function KamarPage() {
   function confirmDelete() {
     if (!deleting) return
     try {
-      deleteKamar(deleting.id)
+      deleteRoom(deleting.id)
       setDeleting(null)
       refresh()
       setToast('Data Berhasil Di Hapus')

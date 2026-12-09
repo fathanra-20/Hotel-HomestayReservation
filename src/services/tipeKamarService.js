@@ -1,3 +1,4 @@
+
 import { storage } from './storage'
 import { DEMO_ROOMS, DEMO_ROOM_TYPES } from '../mock/demoMasterData'
 
@@ -5,8 +6,7 @@ const STORAGE_KEY = 'tipeKamar'
 
 const SEED_DATA = DEMO_ROOM_TYPES
 
-// FE↔ERD adapter: accepts Indonesian FE fields and ERD-style aliases.
-function normalizeTipeKamarPayload(payload = {}) {
+function normalizeRoomTypePayload(payload = {}) {
   return {
     tipeKamar: String(payload.tipeKamar ?? payload.name ?? '').trim(),
     hargaPermalam: Number(payload.hargaPermalam ?? payload.price_per_night ?? payload.price ?? 0),
@@ -17,8 +17,9 @@ function normalizeTipeKamarPayload(payload = {}) {
 }
 
 function normalizeItem(item) {
-  const normalized = normalizeTipeKamarPayload(item)
+  const normalized = normalizeRoomTypePayload(item)
   const fasilitas = Array.isArray(item.fasilitas) ? item.fasilitas : Array.isArray(item.facilities) ? item.facilities : []
+
   return {
     ...item,
     id: item.id ?? null,
@@ -28,7 +29,6 @@ function normalizeItem(item) {
     capacity: Number.isFinite(normalized.capacity) && normalized.capacity > 0 ? normalized.capacity : 1,
     image: normalized.image,
     fasilitas,
-    // ERD-ready aliases (non-breaking, FE still uses Indonesian fields)
     name: normalized.tipeKamar || String(item.tipeKamar ?? item.name ?? '').trim(),
     price_per_night: Number.isFinite(normalized.hargaPermalam) ? normalized.hargaPermalam : Number(item.hargaPermalam) || 0,
   }
@@ -38,9 +38,14 @@ export function getRoomTypeFacilityRelations() {
   const facilities = storage.get('fasilitas')
   const facilityList = Array.isArray(facilities) ? facilities : []
   const byName = new Map(facilityList.map((f) => [String(f.name ?? '').toLowerCase(), f.id]))
+
   return readData().flatMap((type) =>
     (Array.isArray(type.fasilitas) ? type.fasilitas : [])
-      .map((name) => ({ room_type_id: type.id, facility_id: byName.get(String(name).toLowerCase()) ?? null, facility_name: name }))
+      .map((name) => ({
+        room_type_id: type.id,
+        facility_id: byName.get(String(name).toLowerCase()) ?? null,
+        facility_name: name,
+      }))
       .filter((rel) => rel.facility_id)
   )
 }
@@ -57,15 +62,19 @@ function hasValidSchema(data) {
 
 function readData() {
   let data = storage.get(STORAGE_KEY)
+
   if (!hasValidSchema(data)) {
     storage.set(STORAGE_KEY, SEED_DATA)
     data = SEED_DATA
   }
+
   let next = data.map(normalizeItem)
 
   const facilities = storage.get('fasilitas')
+
   if (Array.isArray(facilities) && facilities.every((item) => item && typeof item.name === 'string')) {
     const validFacilities = new Set(facilities.map((item) => item.name))
+
     next = next.map((item) => ({
       ...item,
       fasilitas: Array.isArray(item.fasilitas)
@@ -75,6 +84,7 @@ function readData() {
   }
 
   const rooms = storage.get('kamar') ?? DEMO_ROOMS
+
   next = next.map((item) => ({
     ...item,
     jumlahKamar: rooms.filter((room) => room?.tipeKamar === item.tipeKamar).length,
@@ -83,6 +93,7 @@ function readData() {
   if (JSON.stringify(next) !== JSON.stringify(data)) {
     writeData(next)
   }
+
   return next
 }
 
@@ -90,13 +101,14 @@ function writeData(data) {
   storage.set(STORAGE_KEY, data)
 }
 
-export function listTipeKamar() {
+export function listRoomTypes() {
   return readData()
 }
 
-export function createTipeKamar(payload) {
+export function createRoomType(payload) {
   const data = readData()
-  const p = normalizeTipeKamarPayload(payload)
+  const p = normalizeRoomTypePayload(payload)
+
   const item = normalizeItem({
     id: `TK-${Date.now()}`,
     ...p,
@@ -105,14 +117,17 @@ export function createTipeKamar(payload) {
     jumlahKamar: 0,
     fasilitas: [],
   })
+
   const next = [item, ...data]
   writeData(next)
+
   return item
 }
 
-export function updateTipeKamar(id, payload) {
+export function updateRoomType(id, payload) {
   const data = readData()
-  const p = normalizeTipeKamarPayload(payload)
+  const p = normalizeRoomTypePayload(payload)
+
   const next = data.map((item) =>
     item.id === id
       ? normalizeItem({
@@ -123,58 +138,74 @@ export function updateTipeKamar(id, payload) {
           jumlahKamar: item.jumlahKamar,
           fasilitas: item.fasilitas,
         })
-      : item,
+      : item
   )
+
   writeData(next)
+
   return next.find((item) => item.id === id)
 }
 
-export function deleteTipeKamar(id) {
+export function deleteRoomType(id) {
   const data = readData()
   const next = data.filter((item) => item.id !== id)
+
   writeData(next)
+
   return next
 }
 
-export function renameFasilitasInTipeKamar(oldName, newName) {
+export function renameFacilityInRoomTypes(oldName, newName) {
   const data = readData()
+
   const next = data.map((item) =>
     item.fasilitas.includes(oldName)
       ? {
           ...item,
           fasilitas: item.fasilitas.map((facility) => (facility === oldName ? newName : facility)),
         }
-      : item,
+      : item
   )
+
   writeData(next)
+
   return next
 }
 
-export function removeFasilitasFromTipeKamar(name) {
+export function removeFacilityFromRoomTypes(name) {
   const data = readData()
+
   const next = data.map((item) =>
     item.fasilitas.includes(name)
       ? { ...item, fasilitas: item.fasilitas.filter((facility) => facility !== name) }
-      : item,
+      : item
   )
+
   writeData(next)
+
   return next
 }
 
-export function setFasilitasUsage(name, tipeKamarIds) {
-  const selectedIds = new Set(tipeKamarIds)
+export function setRoomTypeFacilityUsage(name, roomTypeIds) {
+  const selectedIds = new Set(roomTypeIds)
   const data = readData()
+
   const next = data.map((item) => {
     const shouldUse = selectedIds.has(item.id)
     const usesFacility = item.fasilitas.includes(name)
+
     if (shouldUse && !usesFacility) {
       return { ...item, fasilitas: [...item.fasilitas, name] }
     }
+
     if (!shouldUse && usesFacility) {
       return { ...item, fasilitas: item.fasilitas.filter((facility) => facility !== name) }
     }
+
     return item
   })
+
   writeData(next)
+
   return next
 }

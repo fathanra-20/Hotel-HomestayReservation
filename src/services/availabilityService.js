@@ -1,12 +1,12 @@
-import { listKamar, syncKamarReservationState } from './kamarService'
-import { listReservasi } from './reservasiService'
-import { listTipeKamar } from './tipeKamarService'
+﻿import { listRooms, syncRoomReservationState } from './kamarService'
+import { listReservations } from './reservasiService'
+import { listRoomTypes as getRoomTypes } from './tipeKamarService'
 import { addDays, todayYmd } from '../utils/formatDate'
 
 const ACTIVE_RESERVATION_STATUSES = new Set(['pending', 'confirmed', 'checked_in'])
 
 function roomTypeMap() {
-  return listTipeKamar().reduce((map, type) => {
+  return getRoomTypes().reduce((map, type) => {
     map[type.tipeKamar] = type
     return map
   }, {})
@@ -20,7 +20,7 @@ function roomMatchesType(room, roomTypeId) {
 }
 
 export function listRoomTypes() {
-  return listTipeKamar().map((type) => ({
+  return getRoomTypes().map((type) => ({
     id: type.id,
     name: type.tipeKamar,
     room_type_id: type.id,
@@ -34,14 +34,17 @@ export async function getAvailability({ startDate, days = 7, roomTypeId }) {
   const safeDays = Math.max(1, Math.floor(Number(days) || 7))
   const rangeEndExclusive = addDays(rangeStart, safeDays)
   const types = roomTypeMap()
-  const reservationData = listReservasi()
-  syncKamarReservationState(reservationData)
-  const allRooms = listKamar()
+  const reservationData = listReservations()
+  syncRoomReservationState(reservationData)
+  const allRooms = listRooms()
 
   const rooms = allRooms
     .filter((room) => roomMatchesType(room, roomTypeId))
     .map((room) => {
-      const type = room.room_type_id ? listTipeKamar().find((t) => t.id === room.room_type_id) : types[room.tipeKamar]
+      const type = room.room_type_id
+        ? getRoomTypes().find((t) => t.id === room.room_type_id)
+        : types[room.tipeKamar]
+
       return {
         id: room.id,
         room_number: room.nomorKamar,
@@ -61,6 +64,7 @@ export async function getAvailability({ startDate, days = 7, roomTypeId }) {
       const room =
         (reservation.room_id ? roomById.get(reservation.room_id) : null) ??
         roomByNumber.get(String(reservation.room_number))
+
       if (!room || !roomMatchesType(room, roomTypeId)) return null
       if (maintenanceRoomIds.has(room.id)) return null
 
@@ -83,5 +87,3 @@ export async function getAvailability({ startDate, days = 7, roomTypeId }) {
 
   return { rooms, reservations }
 }
-
-// NOTE: aturan tumpang tindih dan pencegahan double booking sebenarnya di backend.

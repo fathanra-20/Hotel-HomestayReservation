@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import Toast from '../components/ui/Toast'
@@ -6,14 +7,14 @@ import TipeKamarFormModal from '../components/tipe-kamar/TipeKamarFormModal'
 import TipeKamarTable from '../components/tipe-kamar/TipeKamarTable'
 import DashboardLayout from '../layouts/DashboardLayout'
 import {
-  createTipeKamar,
-  deleteTipeKamar,
-  listTipeKamar,
-  updateTipeKamar,
+  createRoomType,
+  deleteRoomType,
+  listRoomTypes,
+  updateRoomType,
 } from '../services/tipeKamarService'
 
 export default function TipeKamarPage() {
-  const [rows, setRows] = useState(() => listTipeKamar())
+  const [rows, setRows] = useState(() => listRoomTypes())
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [deleting, setDeleting] = useState(null)
@@ -27,7 +28,7 @@ export default function TipeKamarPage() {
   }, [toast])
 
   function refresh() {
-    setRows(listTipeKamar())
+    setRows(listRoomTypes())
   }
 
   function openCreate() {
@@ -47,10 +48,11 @@ export default function TipeKamarPage() {
 
   function handleSubmit(values) {
     if (editing) {
-      updateTipeKamar(editing.id, values)
+      updateRoomType(editing.id, values)
     } else {
-      createTipeKamar(values)
+      createRoomType(values)
     }
+
     closeForm()
     refresh()
     setToast('Data Berhasil Di Simpan')
@@ -62,7 +64,8 @@ export default function TipeKamarPage() {
 
   function confirmDelete() {
     if (!deleting) return
-    deleteTipeKamar(deleting.id)
+
+    deleteRoomType(deleting.id)
     setDeleting(null)
     refresh()
     setToast('Data Berhasil Di Hapus')

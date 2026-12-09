@@ -6,13 +6,13 @@ import FasilitasTipeKamarModal from '../components/fasilitas/FasilitasTipeKamarM
 import FasilitasTable from '../components/fasilitas/FasilitasTable'
 import DashboardLayout from '../layouts/DashboardLayout'
 import {
-  createFasilitas,
-  deleteFasilitas,
-  listFasilitas,
-  updateFasilitas,
-  updateFasilitasUsage,
+  createFacility,
+  deleteFacility,
+  listFacilities,
+  updateFacility,
+  updateFacilityUsage,
 } from '../services/fasilitasService'
-import { listTipeKamar } from '../services/tipeKamarService'
+import { listRoomTypes } from '../services/tipeKamarService'
 
 const PAGE_SIZE = 8
 
@@ -39,7 +39,7 @@ export default function FasilitasPage() {
     setError('')
     window.setTimeout(() => {
       try {
-        setRows(listFasilitas())
+        setRows(	listFacilities())
       } catch {
         setError('Gagal memuat data fasilitas.')
       } finally {
@@ -83,7 +83,7 @@ export default function FasilitasPage() {
   }, [search])
 
   function refresh() {
-    setRows(listFasilitas())
+    setRows(listFacilities())
   }
 
   function openCreate() {
@@ -113,7 +113,7 @@ export default function FasilitasPage() {
     if (!managing) return
     try {
       await new Promise((resolve) => window.setTimeout(resolve, 400))
-      updateFasilitasUsage(managing.id, tipeKamarIds)
+      updateFacilityUsage(managing.id, tipeKamarIds)
       setManaging(null)
       refresh()
       showToast('Pengaturan tipe kamar berhasil disimpan.')
@@ -126,9 +126,9 @@ export default function FasilitasPage() {
     try {
       await new Promise((resolve) => window.setTimeout(resolve, 400))
       if (editing) {
-        updateFasilitas(editing.id, values)
+        updateFacility(editing.id, values)
       } else {
-        createFasilitas(values)
+        createFacility(values)
       }
       closeForm()
       refresh()
@@ -145,7 +145,7 @@ export default function FasilitasPage() {
   function confirmDelete() {
     if (!deleting) return
     try {
-      deleteFasilitas(deleting.id)
+      deleteFacility(deleting.id)
       setDeleting(null)
       refresh()
       showToast('Data Berhasil Di Hapus')
@@ -165,7 +165,7 @@ export default function FasilitasPage() {
       : `Fasilitas ${deleting.name} akan dihapus permanen.`
     : ''
 
-  const tipeKamarOptions = useMemo(() => listTipeKamar(), [rows])
+  const tipeKamarOptions = useMemo(() => listRoomTypes(), [rows])
 
   return (
     <DashboardLayout title="Fasilitas" activeNav="fasilitas">

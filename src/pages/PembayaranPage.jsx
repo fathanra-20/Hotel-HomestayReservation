@@ -6,7 +6,7 @@ import FilterSelect from '../components/ui/FilterSelect'
 import { PAYMENT_METHOD_OPTIONS } from '../constants/paymentMethod'
 import { PAYMENT_STATUS_OPTIONS, PAYMENT_STATUS_VALUES } from '../constants/paymentStatus'
 import DashboardLayout from '../layouts/DashboardLayout'
-import { listPembayaran } from '../services/pembayaranService'
+import { listPayments } from '../services/pembayaranService'
 
 const PAGE_SIZE = 8
 
@@ -46,7 +46,7 @@ export default function PembayaranPage() {
     setError('')
     try {
       await new Promise((resolve) => window.setTimeout(resolve, 500))
-      const data = await listPembayaran()
+      const data = await listPayments()
       setRows(data)
     } catch {
       setError('Gagal memuat data pembayaran.')

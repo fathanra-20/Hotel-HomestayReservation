@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { listTipeKamar } from '../../services/tipeKamarService'
-import { KAMAR_STATUS_OPTIONS } from '../../services/kamarService'
+import { listRoomTypes } from '../../services/tipeKamarService'
+import { ROOM_STATUS_OPTIONS } from '../../services/kamarService'
 import FilterSelect from '../ui/FilterSelect'
 
 function formatRupiah(value) {
@@ -30,7 +30,7 @@ export default function KamarFormModal({ open, initial, onClose, onSubmit }) {
   const [values, setValues] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState({})
   const [fotoError, setFotoError] = useState('')
-  const tipeKamarOptions = listTipeKamar()
+  const tipeKamarOptions = listRoomTypes()
 
   useEffect(() => {
     if (open) {
@@ -176,7 +176,7 @@ export default function KamarFormModal({ open, initial, onClose, onSubmit }) {
                 onChange={(value) => update('status', value)}
                 ariaLabel="Pilih status kamar"
                 className="w-full"
-                options={KAMAR_STATUS_OPTIONS.map((option) => ({
+                options={ROOM_STATUS_OPTIONS.map((option) => ({
                   value: typeof option === 'string' ? option : option.value,
                   label: typeof option === 'string' ? option : option.label,
                 }))}

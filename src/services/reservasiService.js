@@ -1,6 +1,6 @@
 import { PAYMENT_METHOD_VALUES } from '../constants/paymentMethod'
 import { storage } from './storage'
-import { syncKamarReservationState } from './kamarService'
+import { syncRoomReservationState } from './kamarService'
 import { DEMO_ROOMS, DEMO_ROOM_TYPES } from '../mock/demoMasterData'
 
 const STORAGE_KEY = 'reservasi'
@@ -303,7 +303,7 @@ function writeData(data) {
   storage.set(STORAGE_KEY, data)
 }
 
-export function listReservasi() {
+export function listReservations() {
   return [...readData()].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
 }
 
@@ -378,13 +378,12 @@ export function recordCashPayment(reservationId) {
       : entry
   )
 
-  // NOTE: validasi sebenarnya di backend
   writeData(next)
-  syncKamarReservationState(next)
+  syncRoomReservationState(next)
   return next.find((entry) => entry.id === reservationId)
 }
 
-export function updateReservasiStatus(id, nextStatus) {
+export function updateReservationStatus(id, nextStatus) {
   const data = readData()
   const item = data.find((entry) => entry.id === id)
   if (!item) {
@@ -421,6 +420,6 @@ export function updateReservasiStatus(id, nextStatus) {
       : entry
   )
   writeData(next)
-  syncKamarReservationState(next)
+  syncRoomReservationState(next)
   return next.find((entry) => entry.id === id)
 }

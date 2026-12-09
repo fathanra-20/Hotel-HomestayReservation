@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import QuickAccessCard from '../components/dashboard/QuickAccessCard'
 import ReservationTable from '../components/dashboard/ReservationTable'
 import RoomSummaryCard from '../components/dashboard/RoomSummaryCard'
 import StatCard from '../components/dashboard/StatCard'
 import ArrowLinkButton from '../components/ui/ArrowLinkButton'
 import DashboardLayout from '../layouts/DashboardLayout'
-import { listReservasi } from '../services/reservasiService'
-import { listKamar } from '../services/kamarService'
+import { listReservations } from '../services/reservasiService'
+import { listRooms } from '../services/kamarService'
 import { formatRupiah } from '../utils/format'
 import {
   QUICK_ACCESS,
@@ -56,8 +56,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     function updateDashboardData() {
-      const reservations = listReservasi()
-      const rooms = listKamar()
+      const reservations = listReservations()
+      const rooms = listRooms()
       const todayYmd = getWibYmd()
       const currentYm = getWibYm()
 
@@ -120,7 +120,7 @@ export default function DashboardPage() {
           id: 'kamar',
           label: 'Kamar Tersedia',
           value: `${availableCount} / ${rooms.length}`,
-          hint: `${occupiedCount} terisi · ${maintenanceCount} perawatan`,
+          hint: `${occupiedCount} terisi Â· ${maintenanceCount} perawatan`,
           align: 'center',
         },
         {
@@ -149,7 +149,7 @@ export default function DashboardPage() {
       setRecentReservations(recentRows.slice(0, 4).map((reservation) => ({
         id: reservation.booking_code,
         customer: reservation.user_name,
-        room: `${reservation.room_type_name} · ${reservation.room_number}`,
+        room: `${reservation.room_type_name} Â· ${reservation.room_number}`,
         checkIn: new Intl.DateTimeFormat('id-ID', {
           day: '2-digit',
           month: 'short',

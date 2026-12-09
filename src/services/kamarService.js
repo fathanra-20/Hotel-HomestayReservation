@@ -1,13 +1,11 @@
-import { storage } from './storage'
-import { listTipeKamar } from './tipeKamarService'
+﻿import { storage } from './storage'
+import { listRoomTypes } from './tipeKamarService'
 import { DEMO_ROOMS } from '../mock/demoMasterData'
 
 const STORAGE_KEY = 'kamar'
 
 const SEED_DATA = DEMO_ROOMS
-
-// FE status values; mapped for future ERD/backend ENUM alignment.
-export const KAMAR_STATUS_OPTIONS = [
+export const ROOM_STATUS_OPTIONS = [
   { value: 'Aktif', label: 'Aktif' },
   { value: 'Maintenance', label: 'Maintenance' },
 ]
@@ -18,19 +16,20 @@ function normalizeStatus(status) {
   return 'Aktif'
 }
 
-function resolveRoomType(item, tipeKamarList = listTipeKamar()) {
+function resolveRoomType(item, roomTypeList = listRoomTypes()) {
   const roomTypeId = item.room_type_id ?? item.roomTypeId ?? null
   const typeName = item.tipeKamar ?? item.room_type_name ?? item.roomTypeName ?? ''
-  const byId = roomTypeId ? tipeKamarList.find((t) => t.id === roomTypeId) : null
-  const byName = typeName ? tipeKamarList.find((t) => t.tipeKamar === typeName || t.name === typeName) : null
+  const byId = roomTypeId ? roomTypeList.find((t) => t.id === roomTypeId) : null
+  const byName = typeName ? roomTypeList.find((t) => t.tipeKamar === typeName || t.name === typeName) : null
   const type = byId ?? byName ?? null
+
   return {
     room_type_id: type?.id ?? roomTypeId ?? null,
     tipeKamar: type?.tipeKamar ?? String(typeName ?? '').trim(),
   }
 }
 
-// FE↔ERD adapter: accepts Indonesian FE fields and ERD-style aliases.
+// FE ↔ ERD adapter: accepts Indonesian FE fields and ERD-style aliases.
 function normalizeKamarPayload(payload = {}) {
   return {
     name: String(payload.name ?? '').trim(),
@@ -43,9 +42,10 @@ function normalizeKamarPayload(payload = {}) {
   }
 }
 
-function normalizeItem(item, tipeKamarList = listTipeKamar()) {
+function normalizeItem(item, roomTypeList = listRoomTypes()) {
   const p = normalizeKamarPayload(item)
-  const roomType = resolveRoomType({ ...item, ...p }, tipeKamarList)
+  const roomType = resolveRoomType({ ...item, ...p }, roomTypeList)
+
   return {
     ...item,
     name: p.name || (p.nomorKamar ? `Kamar ${p.nomorKamar}` : 'Kamar'),
@@ -76,15 +76,19 @@ function hasValidSchema(data) {
 
 function readData() {
   const data = storage.get(STORAGE_KEY)
+
   if (!hasValidSchema(data)) {
     storage.set(STORAGE_KEY, SEED_DATA)
     return SEED_DATA
   }
-  const tipeKamarList = listTipeKamar()
-  const next = data.map((item) => normalizeItem(item, tipeKamarList))
+
+  const roomTypeList = listRoomTypes()
+  const next = data.map((item) => normalizeItem(item, roomTypeList))
+
   if (JSON.stringify(next) !== JSON.stringify(data)) {
     writeData(next)
   }
+
   return next
 }
 
@@ -92,7 +96,7 @@ function writeData(data) {
   storage.set(STORAGE_KEY, data)
 }
 
-export function syncKamarReservationState(reservations) {
+export function syncRoomReservationState(reservations) {
   const activeRoomNumbers = new Set(
     reservations
       .filter((reservation) => ['pending', 'confirmed', 'checked_in'].includes(reservation.status))
@@ -104,26 +108,34 @@ export function syncKamarReservationState(reservations) {
     ...room,
     reservasiAktif: activeRoomNumbers.has(String(room.nomorKamar)),
   }))
+
   writeData(next)
   return next
 }
 
 function isDuplicateNomor(nomor, excludeId) {
   const data = readData()
-  return data.some((item) => item.nomorKamar.toLowerCase() === String(nomor).trim().toLowerCase() && item.id !== excludeId)
+
+  return data.some((item) =>
+    item.nomorKamar.toLowerCase() === String(nomor).trim().toLowerCase() &&
+    item.id !== excludeId
+  )
 }
 
-export function listKamar() {
+export function listRooms() {
   return readData()
 }
 
-export function createKamar(payload) {
+export function createRoom(payload) {
   const p = normalizeKamarPayload(payload)
+
   if (isDuplicateNomor(p.nomorKamar)) {
     throw new Error('Nomor kamar sudah digunakan.')
   }
+
   const data = readData()
   const roomType = resolveRoomType(p)
+
   const item = normalizeItem({
     id: `KM-${Date.now()}`,
     ...p,
@@ -131,22 +143,29 @@ export function createKamar(payload) {
     tipeKamar: roomType.tipeKamar || p.tipeKamar,
     reservasiAktif: false,
   })
+
   const next = [item, ...data]
   writeData(next)
+
   return item
 }
 
-export function updateKamar(id, payload) {
+export function updateRoom(id, payload) {
   const p = normalizeKamarPayload(payload)
+
   if (isDuplicateNomor(p.nomorKamar, id)) {
     throw new Error('Nomor kamar sudah digunakan.')
   }
+
   const data = readData()
   const current = data.find((item) => item.id === id)
+
   if (!current) throw new Error('Kamar tidak ditemukan.')
+
   const oldNumber = current.nomorKamar
   const newNumber = p.nomorKamar
   const roomType = resolveRoomType(p)
+
   const next = data.map((item) =>
     item.id === id
       ? normalizeItem({
@@ -160,14 +179,18 @@ export function updateKamar(id, payload) {
         })
       : item
   )
+
   writeData(next)
 
   const updated = next.find((item) => item.id === id)
   const reservations = storage.get('reservasi')
+
   if (Array.isArray(reservations)) {
     const nextReservations = reservations.map((reservation) => {
       const matches = reservation.room_id === id || reservation.room_number === oldNumber
+
       if (!matches) return reservation
+
       return {
         ...reservation,
         room_id: id,
@@ -176,23 +199,28 @@ export function updateKamar(id, payload) {
         room_type_name: updated?.tipeKamar ?? payload.tipeKamar,
       }
     })
+
     if (JSON.stringify(nextReservations) !== JSON.stringify(reservations)) {
       storage.set('reservasi', nextReservations)
-      syncKamarReservationState(nextReservations)
+      syncRoomReservationState(nextReservations)
     }
   }
 
   return updated
 }
 
-export function deleteKamar(id) {
+export function deleteRoom(id) {
   const data = readData()
   const item = data.find((entry) => entry.id === id)
+
   if (!item) return data
+
   if (item.reservasiAktif) {
     throw new Error('Kamar memiliki reservasi aktif dan tidak dapat dihapus.')
   }
+
   const next = data.filter((entry) => entry.id !== id)
   writeData(next)
+
   return next
 }

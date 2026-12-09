@@ -1,6 +1,6 @@
 import { PAYMENT_METHOD_VALUES } from '../constants/paymentMethod'
 import { PAYMENT_STATUS_VALUES } from '../constants/paymentStatus'
-import { listReservasi } from './reservasiService'
+import { listReservations } from './reservasiService'
 
 const METHOD_ALIASES = {
   'transfer bank': 'transfer',
@@ -63,8 +63,8 @@ function toPembayaran(reservation) {
   }
 }
 
-export function listPembayaran() {
-  return listReservasi()
+export function listPayments() {
+  return listReservations()
     .map(toPembayaran)
     .filter(Boolean)
     .sort((a, b) => {
