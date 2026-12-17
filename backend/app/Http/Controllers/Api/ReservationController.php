@@ -9,7 +9,6 @@ use App\Models\Reservation;
 use App\Models\ReservationStatusLog;
 use App\Models\Room;
 use App\Models\RoomType;
-use App\Models\User;
 use App\Services\PaymentGateway;
 use App\Services\ReservationNotifier;
 use App\Services\VoucherService;
@@ -81,23 +80,27 @@ class ReservationController extends Controller
                 ]);
             }
 
-            User::whereKey($user->user_id)->lockForUpdate()->first();
-
+            // Resolve the room type without taking a room lock first. Every booking
+            // then locks in the same order: room type, rooms by primary key, reservations.
             if (! empty($data['room_id'])) {
-                $selectedRoom = Room::where('room_id', $data['room_id'])
-                    ->lockForUpdate()
-                    ->first();
+                $roomTypeId = (int) Room::whereKey($data['room_id'])->value('room_type_id');
 
-                if (! $selectedRoom) {
+                if ($roomTypeId < 1) {
                     abort(404, 'Kamar tidak ditemukan.');
                 }
 
-                $roomTypeId = (int) $selectedRoom->room_type_id;
+                if (! empty($data['room_type_id']) && (int) $data['room_type_id'] !== $roomTypeId) {
+                    throw ValidationException::withMessages([
+                        'room_id' => 'Kamar tidak termasuk dalam tipe kamar yang dipilih.',
+                    ]);
+                }
             } else {
                 $roomTypeId = (int) $data['room_type_id'];
             }
 
-            $roomType = RoomType::where('room_type_id', $roomTypeId)
+            // This existing parent row is the serialization point for all bookings
+            // of a room type, including requests where no overlapping reservation row exists yet.
+            $roomType = RoomType::whereKey($roomTypeId)
                 ->lockForUpdate()
                 ->first();
 
@@ -111,50 +114,55 @@ class ReservationController extends Controller
                 ]);
             }
 
-            $activeStatuses = ['pending', 'confirmed', 'checked_in'];
-
-            $duplicate = Reservation::where('user_id', $user->user_id)
-                ->whereIn('status', $activeStatuses)
-                ->whereDate('check_in', $checkIn->toDateString())
-                ->whereHas('room', function ($query) use ($roomTypeId) {
-                    $query->where('room_type_id', $roomTypeId);
-                })
-                ->exists();
-
-            if ($duplicate) {
-                throw ValidationException::withMessages([
-                    'check_in' => 'Anda sudah memiliki reservasi aktif untuk tipe kamar ini pada tanggal check-in yang sama.',
-                ]);
-            }
-
+            // Lock all units in a stable order, including maintenance units, so a
+            // room cannot change status/type while this allocation is being decided.
             $rooms = Room::where('room_type_id', $roomTypeId)
-                ->where('status', 'Aktif')
-                ->orderBy('room_number')
+                ->orderBy('room_id')
                 ->lockForUpdate()
                 ->get();
+            $activeRooms = $rooms->where('status', 'Aktif')->values();
 
-            if ($rooms->isEmpty()) {
+            if ($activeRooms->isEmpty()) {
                 throw ValidationException::withMessages([
                     'room_type_id' => "Kamar tipe {$roomType->name} tidak tersedia pada tanggal yang dipilih. Silakan pilih tanggal atau tipe kamar lain.",
                 ]);
             }
 
-            $overlapping = Reservation::whereIn('room_id', $rooms->pluck('room_id'))
+            if (! empty($data['room_id'])) {
+                $selectedRoom = $activeRooms->firstWhere('room_id', (int) $data['room_id']);
+
+                if (! $selectedRoom) {
+                    throw ValidationException::withMessages([
+                        'room_id' => 'Kamar yang dipilih tidak aktif atau tidak tersedia.',
+                    ]);
+                }
+
+                $candidateRooms = collect([$selectedRoom]);
+            } else {
+                $candidateRooms = $activeRooms;
+            }
+
+            $activeStatuses = ['pending', 'confirmed', 'checked_in'];
+            $overlapping = Reservation::whereIn('room_id', $candidateRooms->pluck('room_id'))
                 ->whereIn('status', $activeStatuses)
                 ->where('check_in', '<', $checkOut->toDateString())
                 ->where('check_out', '>', $checkIn->toDateString())
+                ->orderBy('reservation_id')
                 ->lockForUpdate()
                 ->get();
 
             $occupiedRoomIds = $overlapping->pluck('room_id')->unique();
-            $availableRooms = $rooms
+            $availableRooms = $candidateRooms
                 ->reject(fn (Room $room) => $occupiedRoomIds->contains($room->room_id))
                 ->values();
 
             if ($availableRooms->isEmpty()) {
-                throw ValidationException::withMessages([
-                    'room_type_id' => "Kamar tipe {$roomType->name} tidak tersedia pada tanggal yang dipilih. Silakan pilih tanggal atau tipe kamar lain.",
-                ]);
+                $field = ! empty($data['room_id']) ? 'room_id' : 'room_type_id';
+                $message = ! empty($data['room_id'])
+                    ? 'Kamar yang dipilih tidak tersedia pada tanggal tersebut.'
+                    : "Kamar tipe {$roomType->name} tidak tersedia pada tanggal yang dipilih. Silakan pilih tanggal atau tipe kamar lain.";
+
+                throw ValidationException::withMessages([$field => $message]);
             }
 
             $room = $availableRooms->first();
@@ -204,7 +212,7 @@ class ReservationController extends Controller
             $this->logStatus($reservation, null, 'pending', $user->user_id);
 
             return $reservation;
-        });
+        }, 3);
 
         return response()->json([
             'message' => 'Reservasi berhasil dibuat.',
