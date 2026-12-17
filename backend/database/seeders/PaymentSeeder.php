@@ -21,7 +21,7 @@ class PaymentSeeder extends Seeder
             ['payment_code' => 'PAY-TEST-001'],
             [
                 'reservation_id' => $reservationId,
-                'method' => 'Transfer Bank',
+                'method' => 'transfer',
                 'amount' => 2900000,
                 'status' => 'pending',
                 'paid_at' => null,
