@@ -17,9 +17,15 @@ class DatabaseSeeder extends Seeder
             FacilitySeeder::class,
             RoomSeeder::class,
             RoomTypeFacilitySeeder::class,
-            ReservationSeeder::class,
-            PaymentSeeder::class,
-            ReservationStatusLogSeeder::class,
+            VoucherSeeder::class,
         ]);
+
+        if (app()->environment(['local', 'testing'])) {
+            $this->call([
+                ReservationSeeder::class,
+                PaymentSeeder::class,
+                ReservationStatusLogSeeder::class,
+            ]);
+        }
     }
 }

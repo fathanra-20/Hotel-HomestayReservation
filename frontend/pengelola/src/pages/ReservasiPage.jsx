@@ -11,7 +11,7 @@ import {
   RESERVATION_STATUS_OPTIONS,
   RESERVATION_STATUS_VALUES,
 } from '../constants/reservationStatus'
-import { listReservasi, recordCashPayment, updateReservasiStatus } from '../services/reservasiService'
+import { listReservasi, recordCashPayment, refreshReservasi, updateReservasiStatus } from '../services/reservasiService'
 import { formatRupiah } from '../utils/format'
 
 const PAGE_SIZE = 8
@@ -72,18 +72,17 @@ export default function ReservasiPage() {
   const [pendingAction, setPendingAction] = useState(null)
   const [pendingCashPayment, setPendingCashPayment] = useState(null)
 
-  function load() {
+  async function load() {
     setLoading(true)
     setError('')
-    window.setTimeout(() => {
-      try {
-        setRows(listReservasi())
-      } catch {
-        setError('Gagal memuat data reservasi.')
-      } finally {
-        setLoading(false)
-      }
-    }, 500)
+    try {
+      await refreshReservasi()
+      setRows(listReservasi())
+    } catch (err) {
+      setError(err?.message || 'Gagal memuat data reservasi.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -201,11 +200,11 @@ export default function ReservasiPage() {
     setPendingAction({ item, next })
   }
 
-  function confirmAction() {
+  async function confirmAction() {
     if (!pendingAction) return
     const { item, next } = pendingAction
     try {
-      const updated = updateReservasiStatus(item.id, next)
+      const updated = await updateReservasiStatus(item.id, next)
       setRows(listReservasi())
       setDetail((current) => (current && current.id === updated.id ? updated : current))
       setPendingAction(null)
@@ -222,10 +221,10 @@ export default function ReservasiPage() {
     setPendingCashPayment(item)
   }
 
-  function confirmCashPayment() {
+  async function confirmCashPayment() {
     if (!pendingCashPayment) return
     try {
-      const updated = recordCashPayment(pendingCashPayment.id)
+      const updated = await recordCashPayment(pendingCashPayment.id)
       setRows(listReservasi())
       setDetail((current) => (current && current.id === updated.id ? updated : current))
       setPendingCashPayment(null)

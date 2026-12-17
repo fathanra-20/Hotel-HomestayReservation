@@ -6,6 +6,7 @@ import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
 import { RoomsPage } from './pages/RoomsPage';
 import { RoomDetailPage } from './pages/RoomDetailPage';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { BookingsPage } from './pages/BookingsPage';
 
@@ -28,8 +29,8 @@ export function App() {
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/rooms" element={<RoomsPage />} />
             <Route path="/rooms/:id" element={<RoomDetailPage />} />
-            <Route path="/checkout" element={<CheckoutPage />} />
-            <Route path="/bookings" element={<BookingsPage />} />
+            <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+            <Route path="/bookings" element={<ProtectedRoute><BookingsPage /></ProtectedRoute>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

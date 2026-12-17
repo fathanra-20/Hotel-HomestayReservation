@@ -1,6 +1,4 @@
-import { PAYMENT_METHOD_VALUES } from '../constants/paymentMethod'
-import { PAYMENT_STATUS_VALUES } from '../constants/paymentStatus'
-import { listReservasi } from './reservasiService'
+import { apiRequest } from './apiClient'
 
 const METHOD_ALIASES = {
   'transfer bank': 'transfer',
@@ -19,56 +17,40 @@ const STATUS_ALIASES = {
   lunas: 'paid',
   pending: 'pending',
   menunggu: 'pending',
+  refunded: 'refunded',
+  failed: 'pending',
 }
 
-function normalizeValue(value, aliases, allowed, fallback) {
+function normalizeMethod(value) {
   const key = String(value ?? '').trim().toLowerCase()
-  const normalized = aliases[key] ?? key
-  return allowed.includes(normalized) ? normalized : fallback
+  return METHOD_ALIASES[key] ?? 'transfer'
 }
 
-function buildPaymentCode(reservationId, createdAt) {
-  const date = createdAt ? new Date(createdAt) : new Date()
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  const suffix = String(reservationId ?? '').replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase() || '0000'
-  return `PAY-${y}${m}${d}-${suffix}`
+function normalizeStatus(value) {
+  const key = String(value ?? '').trim().toLowerCase()
+  return STATUS_ALIASES[key] ?? 'pending'
 }
 
-function toPembayaran(reservation) {
-  const payment = reservation.payment
-  if (!payment) return null
-  const nominal = Number(reservation.total_price) || 0
-  const method = normalizeValue(payment.method, METHOD_ALIASES, PAYMENT_METHOD_VALUES, 'transfer')
-  const normalizedStatus = normalizeValue(payment.status, STATUS_ALIASES, PAYMENT_STATUS_VALUES, 'paid')
-  let status = method === 'tunai' ? normalizedStatus : 'paid'
-  if (reservation.status === 'cancelled' && payment.status === 'paid') {
-    status = 'refunded'
-  }
-  const amount = status === 'paid' || status === 'refunded' ? Number(payment.amount) || nominal : nominal
-
-  // FE ERD-ready PAYMENTS shape (derived from reservation until backend split table exists).
-  return {
-    id: `PAY-${reservation.id}`,
-    reservation_id: reservation.id,
-    payment_code: payment.payment_code ?? buildPaymentCode(reservation.id, reservation.created_at),
-    booking_code: reservation.booking_code,
-    user_name: reservation.user_name,
-    method,
-    amount,
-    status,
-    paid_at: status === 'paid' ? payment.paid_at ?? null : null,
-    created_at: reservation.created_at,
-  }
-}
-
-export function listPembayaran() {
-  return listReservasi()
-    .map(toPembayaran)
-    .filter(Boolean)
+export async function listPembayaran() {
+  const response = await apiRequest('/payments')
+  return (response?.data ?? [])
+    .map((item) => {
+      const status = normalizeStatus(item.status)
+      return {
+        id: item.id ?? `PAY-${item.reservation_id}`,
+        reservation_id: item.reservation_id,
+        payment_code: item.payment_code ?? '',
+        booking_code: item.booking_code ?? '',
+        user_name: item.user_name ?? '',
+        method: normalizeMethod(item.method),
+        amount: Number(item.amount ?? 0),
+        status,
+        paid_at: status === 'paid' ? item.paid_at ?? null : null,
+        created_at: item.created_at ?? null,
+      }
+    })
     .sort((a, b) => {
-      const byCreatedAt = new Date(b.created_at) - new Date(a.created_at)
+      const byCreatedAt = new Date(b.created_at ?? 0) - new Date(a.created_at ?? 0)
       return byCreatedAt || String(b.id).localeCompare(String(a.id))
     })
 }

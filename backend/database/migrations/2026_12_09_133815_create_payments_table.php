@@ -1,8 +1,8 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -30,9 +30,9 @@ return new class extends Migration
                 ->references('reservation_id')
                 ->on('reservations')
                 ->onUpdate('cascade');
-
-            $table->check('amount >= 0', 'chk_payments_amount');
         });
+
+        DB::statement('ALTER TABLE payments ADD CONSTRAINT chk_payments_amount CHECK (amount >= 0)');
     }
 
     public function down(): void

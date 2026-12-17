@@ -25,7 +25,7 @@ import { Modal } from '../components/Modal';
 import { RiseSelect } from '../components/RiseSelect';
 import { useBookings } from '../context/BookingContext';
 import { formatRupiah, formatShortDate } from '../utils/format';
-import type { BookingRecord } from '../data/bookings';
+import type { BookingRecord } from '../types';
 
 type StatusTab = 'all' | 'pending' | 'confirmed' | 'completed' | 'cancelled';
 type PeriodFilter = 'all' | '2026-12' | '2026-11' | '2026-10';

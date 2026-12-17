@@ -1,8 +1,8 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -17,10 +17,10 @@ return new class extends Migration
             $table->unsignedInteger('capacity');
             $table->string('image', 255)->nullable();
             $table->timestamps();
-
-            $table->check('price >= 0', 'chk_room_types_price');
-            $table->check('capacity > 0', 'chk_room_types_capacity');
         });
+
+        DB::statement('ALTER TABLE room_types ADD CONSTRAINT chk_room_types_price CHECK (price >= 0)');
+        DB::statement('ALTER TABLE room_types ADD CONSTRAINT chk_room_types_capacity CHECK (capacity > 0)');
     }
 
     public function down(): void

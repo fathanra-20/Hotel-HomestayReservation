@@ -20,7 +20,7 @@ export default function useAvailability({ startDate, days = 14, roomTypeId }) {
         const next = await getAvailability({ startDate, days, roomTypeId })
         if (!cancelled) {
           setData(next)
-          setRoomTypes(listRoomTypes())
+          setRoomTypes(await listRoomTypes())
         }
       } catch {
         if (!cancelled) {

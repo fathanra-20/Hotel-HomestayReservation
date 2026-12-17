@@ -9,9 +9,10 @@ class ReservationSeeder extends Seeder
 {
     public function run(): void
     {
-        $userId = DB::table('users')
-            ->where('email', 'pelanggan1@hotel.test')
-            ->value('user_id');
+        $customerEmail = env('SEED_CUSTOMER_EMAIL');
+        $userId = $customerEmail
+            ? DB::table('users')->where('email', $customerEmail)->value('user_id')
+            : null;
 
         $roomId = DB::table('rooms')
             ->where('room_number', 'HC-403')

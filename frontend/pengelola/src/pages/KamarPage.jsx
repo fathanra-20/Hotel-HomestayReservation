@@ -6,11 +6,12 @@ import KamarDetailModal from '../components/kamar/KamarDetailModal'
 import KamarFormModal from '../components/kamar/KamarFormModal'
 import KamarTable from '../components/kamar/KamarTable'
 import DashboardLayout from '../layouts/DashboardLayout'
-import { listTipeKamar } from '../services/tipeKamarService'
+import { listTipeKamar, refreshTipeKamar } from '../services/tipeKamarService'
 import {
   createKamar,
   deleteKamar,
   listKamar,
+  refreshKamar,
   updateKamar,
 } from '../services/kamarService'
 
@@ -30,20 +31,20 @@ export default function KamarPage() {
   const [filterStatus, setFilterStatus] = useState('all')
   const [page, setPage] = useState(1)
 
-  const tipeOptions = listTipeKamar()
+  const [tipeOptions, setTipeOptions] = useState(() => listTipeKamar())
 
-  function load() {
+  async function load() {
     setLoading(true)
     setError('')
-    window.setTimeout(() => {
-      try {
-        setRows(listKamar())
-      } catch {
-        setError('Gagal memuat data kamar.')
-      } finally {
-        setLoading(false)
-      }
-    }, 500)
+    try {
+      await Promise.all([refreshTipeKamar(), refreshKamar()])
+      setTipeOptions(listTipeKamar())
+      setRows(listKamar())
+    } catch (err) {
+      setError(err?.message || 'Gagal memuat data kamar.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -95,13 +96,13 @@ export default function KamarPage() {
     setEditing(null)
   }
 
-  function handleSubmit(values) {
+  async function handleSubmit(values) {
     try {
       if (editing) {
-        updateKamar(editing.id, values)
+        await updateKamar(editing.id, values)
         setToast('Data Berhasil Di Simpan')
       } else {
-        createKamar(values)
+        await createKamar(values)
         setToast('Data Berhasil Di Simpan')
       }
       closeForm()
@@ -115,10 +116,10 @@ export default function KamarPage() {
     setDeleting(item)
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!deleting) return
     try {
-      deleteKamar(deleting.id)
+      await deleteKamar(deleting.id)
       setDeleting(null)
       refresh()
       setToast('Data Berhasil Di Hapus')

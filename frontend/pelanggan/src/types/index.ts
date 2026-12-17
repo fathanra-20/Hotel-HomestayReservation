@@ -81,6 +81,27 @@ export interface RoomType {
   sub_ratings: { label: string; score: number }[];
 }
 
+
+export interface Voucher {
+  voucher_id: number;
+  code: string;
+  name: string;
+  description: string;
+  discount_type: 'fixed' | 'percent';
+  discount_value: number;
+  max_discount?: number | null;
+  min_transaction: number;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  quota?: number | null;
+  used_count: number;
+  remaining_quota?: number | null;
+  is_active: boolean;
+  terms: string;
+  eligible?: boolean;
+  reason?: string | null;
+}
+
 export type ReservationStatus =
   | 'pending'
   | 'confirmed'
@@ -132,4 +153,23 @@ export interface FaqItem {
   id: number;
   question: string;
   answer: string;
+}
+
+export interface BookingRecord {
+  reservation: Reservation;
+  payment: Payment;
+  room_type_id: number;
+  room_type_name: string;
+  room_category: string;
+  room_number: string;
+  room_image: string;
+  location_note: string;
+  guest_name: string;
+  guest_email: string;
+  guest_phone: string;
+  preferences: string[];
+  voucher_code?: string;
+  discount_amount?: number;
+  refund_note?: string;
+  status_logs: ReservationStatusLog[];
 }

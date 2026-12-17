@@ -9,10 +9,11 @@ import {
   createFasilitas,
   deleteFasilitas,
   listFasilitas,
+  refreshFasilitas,
   updateFasilitas,
   updateFasilitasUsage,
 } from '../services/fasilitasService'
-import { listTipeKamar } from '../services/tipeKamarService'
+import { listTipeKamar, refreshTipeKamar } from '../services/tipeKamarService'
 
 const PAGE_SIZE = 8
 
@@ -34,18 +35,17 @@ export default function FasilitasPage() {
     setToast(message)
   }
 
-  function load() {
+  async function load() {
     setLoading(true)
     setError('')
-    window.setTimeout(() => {
-      try {
-        setRows(listFasilitas())
-      } catch {
-        setError('Gagal memuat data fasilitas.')
-      } finally {
-        setLoading(false)
-      }
-    }, 500)
+    try {
+      await Promise.all([refreshFasilitas(), refreshTipeKamar()])
+      setRows(listFasilitas())
+    } catch (err) {
+      setError(err?.message || 'Gagal memuat data fasilitas.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -112,8 +112,7 @@ export default function FasilitasPage() {
   async function handleSaveUsage(tipeKamarIds) {
     if (!managing) return
     try {
-      await new Promise((resolve) => window.setTimeout(resolve, 400))
-      updateFasilitasUsage(managing.id, tipeKamarIds)
+      await updateFasilitasUsage(managing.id, tipeKamarIds)
       setManaging(null)
       refresh()
       showToast('Pengaturan tipe kamar berhasil disimpan.')
@@ -124,11 +123,10 @@ export default function FasilitasPage() {
 
   async function handleSubmit(values) {
     try {
-      await new Promise((resolve) => window.setTimeout(resolve, 400))
       if (editing) {
-        updateFasilitas(editing.id, values)
+        await updateFasilitas(editing.id, values)
       } else {
-        createFasilitas(values)
+        await createFasilitas(values)
       }
       closeForm()
       refresh()
@@ -142,10 +140,10 @@ export default function FasilitasPage() {
     setDeleting(item)
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!deleting) return
     try {
-      deleteFasilitas(deleting.id)
+      await deleteFasilitas(deleting.id)
       setDeleting(null)
       refresh()
       showToast('Data Berhasil Di Hapus')
