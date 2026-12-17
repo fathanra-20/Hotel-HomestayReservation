@@ -1,4 +1,8 @@
 import { apiRequest, toNumericId } from './api';
+import type { CustomerPaymentState, SnapCheckoutIntent } from './midtransSnap';
+import { paymentMethodLabel, paymentMethodToCode } from './paymentMethods';
+import { normalizeSnapCheckoutIntent } from './snapClient';
+export { paymentMethodLabel, paymentMethodToCode } from './paymentMethods';
 import { ROOM_TYPES } from '../data/rooms';
 import type { BookingRecord } from '../types';
 import type {
@@ -128,30 +132,6 @@ function findStaticRoom(roomNumber?: string) {
     if (unit) return { type, unit };
   }
   return null;
-}
-
-export function paymentMethodToCode(label: string): string {
-  const value = String(label || '').toLowerCase();
-  if (value.includes('resepsionis') || value === 'tunai') return 'tunai';
-  if (value.includes('virtual') || value.includes('transfer')) return 'transfer';
-  if (value.includes('qris')) return 'qris';
-  if (value.includes('kartu') || value.includes('card')) return 'kartu';
-  return 'transfer';
-}
-
-export function paymentMethodLabel(code: string): string {
-  switch (String(code || '').toLowerCase()) {
-    case 'tunai':
-      return 'Bayar di Resepsionis';
-    case 'transfer':
-      return 'Virtual Account';
-    case 'qris':
-      return 'QRIS & Dompet Digital';
-    case 'kartu':
-      return 'Kartu Kredit / Debit';
-    default:
-      return code || 'Virtual Account';
-  }
 }
 
 export function toBookingRecord(raw: ApiReservation, user?: User | null): BookingRecord {
@@ -298,7 +278,57 @@ async function resolveBackendRoomId(record: BookingRecord): Promise<number> {
   return Number(match.room_id ?? toNumericId(match.id));
 }
 
-export async function createMyReservation(record: BookingRecord, user?: User | null): Promise<BookingRecord> {
+export interface PaymentInitiationResult {
+  record: BookingRecord;
+  checkout: SnapCheckoutIntent | null;
+  paymentState: CustomerPaymentState;
+  message?: string;
+}
+
+interface PaymentInitiationResponse {
+  message: string;
+  data: {
+    reservation: ApiReservation;
+    payment: ApiPayment;
+    checkout: SnapCheckoutIntent | null;
+    state: PaymentStatus;
+  };
+}
+
+function customerPaymentState(status: PaymentStatus, reservationStatus: ReservationStatus): CustomerPaymentState {
+  if (status === 'paid') return 'paid';
+  if (status === 'expired') return 'expired';
+  if (status === 'failed') return 'failed';
+  if (status === 'cancelled' || status === 'refunded' || reservationStatus === 'cancelled') return 'cancelled';
+  return 'pending';
+}
+
+export async function initiateReservationPayment(
+  reservationId: number,
+  method: string,
+  user?: User | null,
+): Promise<PaymentInitiationResult> {
+  const response = await apiRequest<PaymentInitiationResponse>(
+    `/reservations/${toNumericId(reservationId)}/pay`,
+    { method: 'POST', body: { method } },
+  );
+
+  const checkout = normalizeSnapCheckoutIntent(response.data.checkout);
+  const paymentState = customerPaymentState(response.data.payment.status, response.data.reservation.status);
+  const fallbackPendingMessage =
+    paymentState === 'pending' && method !== 'tunai' && !checkout
+      ? 'Token pembayaran Midtrans belum tersedia. Silakan coba kembali.'
+      : undefined;
+
+  return {
+    record: toBookingRecord(response.data.reservation, user),
+    checkout,
+    paymentState,
+    message: response.message || fallbackPendingMessage,
+  };
+}
+
+export async function createMyReservation(record: BookingRecord, user?: User | null): Promise<PaymentInitiationResult> {
   const roomId = await resolveBackendRoomId(record);
   const methodCode = paymentMethodToCode(record.payment.method);
   const response = await apiRequest<{ data: ApiReservation }>('/reservations', {
@@ -313,20 +343,41 @@ export async function createMyReservation(record: BookingRecord, user?: User | n
     },
   });
 
-  let reservation = response.data;
-  if (methodCode !== 'tunai') {
-    const paid = await apiRequest<{ data: ApiReservation }>(
-      `/reservations/${toNumericId(reservation.reservation_id)}/pay`,
-      { method: 'POST', body: { method: methodCode } },
-    );
-    reservation = paid.data;
+  const createdRecord = toBookingRecord(response.data, user);
+  if (methodCode === 'tunai') {
+    return {
+      record: createdRecord,
+      checkout: null,
+      paymentState: 'pending',
+      message: 'Reservasi menunggu pembayaran di resepsionis.',
+    };
   }
 
-  return toBookingRecord(reservation, user);
+  try {
+    return await initiateReservationPayment(response.data.reservation_id, methodCode, user);
+  } catch (error) {
+    // Reservation creation has already committed. Refresh its canonical state and keep it
+    // visible so a payment retry does not accidentally create another reservation.
+    let currentRecord = createdRecord;
+    try {
+      const latest = await listMyReservations();
+      const current = latest.find((item) => item.reservation_id === response.data.reservation_id);
+      if (current) currentRecord = toBookingRecord(current, user);
+    } catch {
+      // Preserve the original server response if the refresh endpoint is temporarily unavailable.
+    }
+
+    return {
+      record: currentRecord,
+      checkout: null,
+      paymentState: customerPaymentState(currentRecord.payment.status, currentRecord.reservation.status),
+      message: error instanceof Error ? error.message : 'Pembayaran belum dapat dimulai. Coba lagi dari riwayat reservasi.',
+    };
+  }
 }
 
-export async function payReservationRequest(reservationId: number): Promise<void> {
-  await apiRequest(`/reservations/${toNumericId(reservationId)}/pay`, { method: 'POST', body: {} });
+export async function payReservationRequest(reservationId: number, method = 'transfer', user?: User | null): Promise<PaymentInitiationResult> {
+  return initiateReservationPayment(reservationId, method, user);
 }
 
 export async function cancelReservationRequest(reservationId: number): Promise<void> {

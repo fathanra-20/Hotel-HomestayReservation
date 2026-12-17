@@ -67,8 +67,6 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-/api}
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
-        VITE_MIDTRANS_CLIENT_KEY: ${VITE_MIDTRANS_CLIENT_KEY:-}
-        VITE_MIDTRANS_SNAP_URL: ${VITE_MIDTRANS_SNAP_URL:-https://app.sandbox.midtrans.com/snap/snap.js}
     restart: unless-stopped
     depends_on:
       - app

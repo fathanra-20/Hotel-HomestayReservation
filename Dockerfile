@@ -4,12 +4,8 @@ FROM node:22.14.0-alpine AS pelanggan-build
 WORKDIR /build
 ARG VITE_API_URL=/api
 ARG VITE_GOOGLE_CLIENT_ID=
-ARG VITE_MIDTRANS_CLIENT_KEY=
-ARG VITE_MIDTRANS_SNAP_URL=https://app.sandbox.midtrans.com/snap/snap.js
 ENV VITE_API_URL=${VITE_API_URL}
 ENV VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
-ENV VITE_MIDTRANS_CLIENT_KEY=${VITE_MIDTRANS_CLIENT_KEY}
-ENV VITE_MIDTRANS_SNAP_URL=${VITE_MIDTRANS_SNAP_URL}
 COPY frontend/pelanggan/package.json frontend/pelanggan/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/pelanggan/ ./
@@ -24,7 +20,7 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/pengelola/ ./
 RUN npm run build
 
-FROM php:8.3.15-fpm-alpine AS app
+FROM php:8.4-fpm-alpine AS app
 RUN apk add --no-cache \
         icu-dev \
         libpng-dev \

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { BookingRecord } from '../types';
-import type { ReservationStatus, PaymentStatus } from '../types';
+import type { ReservationStatus } from '../types';
+import type { PaymentInitiationResult } from '../services/hotelService';
 import { useAuth } from './AuthContext';
 import {
   cancelReservationRequest,
@@ -12,12 +13,10 @@ import {
 
 interface BookingContextValue {
   bookings: BookingRecord[];
-  addBooking: (record: BookingRecord) => Promise<BookingRecord>;
-  updateBookingStatus: (
-    reservationId: number,
-    newStatus: ReservationStatus,
-    newPaymentStatus?: PaymentStatus,
-  ) => Promise<void>;
+  addBooking: (record: BookingRecord) => Promise<PaymentInitiationResult>;
+  startPayment: (reservationId: number, method: string) => Promise<PaymentInitiationResult>;
+  refreshBookings: () => Promise<void>;
+  updateBookingStatus: (reservationId: number, newStatus: ReservationStatus) => Promise<void>;
 }
 
 const BookingContext = createContext<BookingContextValue | undefined>(undefined);
@@ -55,27 +54,31 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, [user, authLoading]);
 
-  const addBooking = async (record: BookingRecord) => {
-    const saved = await createMyReservation(record, user);
+  const upsertBooking = (saved: BookingRecord) => {
     setBookings((current) => [saved, ...current.filter(
       (item) => item.reservation.reservation_id !== saved.reservation.reservation_id,
     )]);
-    return saved;
+  };
+
+  const addBooking = async (record: BookingRecord) => {
+    const result = await createMyReservation(record, user);
+    upsertBooking(result.record);
+    return result;
+  };
+
+  const startPayment = async (reservationId: number, method: string) => {
+    const result = await payReservationRequest(reservationId, method, user);
+    upsertBooking(result.record);
+    return result;
   };
 
   const updateBookingStatus = async (
     reservationId: number,
     newStatus: ReservationStatus,
-    newPaymentStatus?: PaymentStatus,
   ) => {
     try {
-      if (newStatus === 'cancelled') {
-        await cancelReservationRequest(reservationId);
-      } else if (newStatus === 'confirmed' && newPaymentStatus === 'paid') {
-        await payReservationRequest(reservationId);
-      } else {
-        return;
-      }
+      if (newStatus !== 'cancelled') return;
+      await cancelReservationRequest(reservationId);
       await refreshBookings();
     } catch {
       // The page stays on the previous server state if the action fails
@@ -83,7 +86,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   return (
-    <BookingContext.Provider value={{ bookings, addBooking, updateBookingStatus }}>
+    <BookingContext.Provider value={{ bookings, addBooking, startPayment, refreshBookings, updateBookingStatus }}>
       {children}
     </BookingContext.Provider>
   );

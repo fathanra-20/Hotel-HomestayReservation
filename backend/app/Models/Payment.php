@@ -18,6 +18,7 @@ class Payment extends Model
         'status',
         'paid_at',
         'gateway',
+        'gateway_status',
         'snap_token',
         'midtrans_order_id',
         'redirect_url',

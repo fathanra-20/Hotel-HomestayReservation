@@ -18,7 +18,9 @@ const STATUS_ALIASES = {
   pending: 'pending',
   menunggu: 'pending',
   refunded: 'refunded',
-  failed: 'pending',
+  failed: 'failed',
+  cancelled: 'cancelled',
+  expired: 'expired',
 }
 
 function normalizeMethod(value) {

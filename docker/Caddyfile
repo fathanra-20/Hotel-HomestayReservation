@@ -1,9 +1,11 @@
 {$DOMAIN_PELANGGAN} {
-	encode zstd gzip
-	reverse_proxy web:8080
+    tls internal
+    encode zstd gzip
+    reverse_proxy web:8080
 }
 
 {$DOMAIN_PENGELOLA} {
-	encode zstd gzip
-	reverse_proxy web:8081
+    tls internal
+    encode zstd gzip
+    reverse_proxy web:8081
 }

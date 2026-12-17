@@ -71,7 +71,7 @@ export async function recordCashPayment(reservationId) {
     body: { method: 'tunai' },
   })
   await refreshReservasi()
-  return mapItem(response?.data)
+  return mapItem(response?.data?.reservation ?? response?.data)
 }
 
 export async function updateReservasiStatus(id, nextStatus) {

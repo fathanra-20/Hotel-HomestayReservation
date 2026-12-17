@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AvailabilityController;
 use App\Http\Controllers\Api\FacilityController;
+use App\Http\Controllers\Api\MidtransConfigController;
 use App\Http\Controllers\Api\MidtransWebhookController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PaymentStatusController;
@@ -22,9 +23,9 @@ Route::get('/rooms/available', [AvailabilityController::class, 'available']);
 Route::get('/rooms', [RoomController::class, 'index']);
 Route::get('/rooms/{room}', [RoomController::class, 'show']);
 
-// Midtrans Snap webhook & status sync
+// Public Snap configuration and server-to-server notification
+Route::get('/payments/midtrans/config', [MidtransConfigController::class, 'show']);
 Route::post('/payments/midtrans/notification', [MidtransWebhookController::class, 'handle']);
-Route::get('/payments/midtrans/status/{order_id}', [PaymentStatusController::class, 'show']);
 
 // Auth
 Route::post('/auth/register', [AuthController::class, 'register']);
@@ -32,6 +33,8 @@ Route::post('/auth/login', [AuthController::class, 'login'])->middleware('thrott
 Route::post('/auth/google', [AuthController::class, 'google'])->middleware('throttle:10,1');
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/payments/midtrans/status/{order_id}', [PaymentStatusController::class, 'show']);
+
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
 

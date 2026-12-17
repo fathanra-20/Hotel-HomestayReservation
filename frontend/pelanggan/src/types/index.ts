@@ -126,7 +126,7 @@ export interface Reservation {
   updated_at: string;
 }
 
-export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | 'expired' | 'refunded';
 
 export interface Payment {
   payment_id: number;

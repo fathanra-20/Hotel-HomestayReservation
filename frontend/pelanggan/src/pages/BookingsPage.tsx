@@ -25,7 +25,9 @@ import { Modal } from '../components/Modal';
 import { RiseSelect } from '../components/RiseSelect';
 import { useBookings } from '../context/BookingContext';
 import { formatRupiah, formatShortDate } from '../utils/format';
-import type { BookingRecord } from '../types';
+import { paymentMethodToCode } from '../services/hotelService';
+import { openSnapCheckout } from '../services/midtransSnap';
+import type { BookingRecord, PaymentStatus } from '../types';
 
 type StatusTab = 'all' | 'pending' | 'confirmed' | 'completed' | 'cancelled';
 type PeriodFilter = 'all' | '2026-12' | '2026-11' | '2026-10';
@@ -45,8 +47,19 @@ const SORT_OPTIONS = [
   { value: 'price_asc', label: 'Total Harga Terendah' },
 ];
 
+function paymentStatusLabel(status: PaymentStatus): string {
+  return {
+    pending: 'Menunggu',
+    paid: 'Lunas',
+    failed: 'Gagal',
+    cancelled: 'Dibatalkan',
+    expired: 'Kedaluwarsa',
+    refunded: 'Dikembalikan',
+  }[status];
+}
+
 export const BookingsPage: React.FC = () => {
-  const { bookings, updateBookingStatus } = useBookings();
+  const { bookings, updateBookingStatus, startPayment, refreshBookings } = useBookings();
 
   const [activeTab, setActiveTab] = useState<StatusTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -55,6 +68,39 @@ export const BookingsPage: React.FC = () => {
 
   const [voucherRecord, setVoucherRecord] = useState<BookingRecord | null>(null);
   const [guideRecord, setGuideRecord] = useState<BookingRecord | null>(null);
+  const [paymentNotice, setPaymentNotice] = useState('');
+  const [payingReservationId, setPayingReservationId] = useState<number | null>(null);
+
+  const startCheckout = async (item: BookingRecord) => {
+    const reservationId = item.reservation.reservation_id;
+    if (payingReservationId === reservationId) return;
+
+    setPayingReservationId(reservationId);
+    setPaymentNotice('');
+    try {
+      const result = await startPayment(reservationId, paymentMethodToCode(item.payment.method));
+      setPaymentNotice(
+        result.message
+          || (!result.checkout && result.paymentState === 'pending'
+            ? 'Token pembayaran Midtrans belum tersedia. Silakan coba kembali.'
+            : ''),
+      );
+      if (result.checkout?.snap_token) {
+        await openSnapCheckout(
+          result.checkout,
+          (snapshot) => {
+            setPaymentNotice(`Status pembayaran dari server: ${snapshot.payment_status}.`);
+            void refreshBookings();
+          },
+          (message) => setPaymentNotice(`${message} Status server tetap menjadi acuan.`),
+        );
+      }
+    } catch (error) {
+      setPaymentNotice(error instanceof Error ? error.message : 'Pembayaran belum dapat dimulai.');
+    } finally {
+      setPayingReservationId(null);
+    }
+  };
 
   const counts = useMemo(() => {
     return {
@@ -254,6 +300,12 @@ export const BookingsPage: React.FC = () => {
           </div>
         </section>
 
+        {paymentNotice && (
+          <div className="mb-5 rounded-xl border border-[#EAE2D6] bg-white p-4 text-sm text-[#4A2E1B]" aria-live="polite">
+            {paymentNotice}
+          </div>
+        )}
+
         {/* Reservations List */}
         {filteredBookings.length > 0 ? (
           <div className="space-y-6">
@@ -397,7 +449,7 @@ export const BookingsPage: React.FC = () => {
                           <span className="font-serif text-xl font-bold text-[#4A2E1B]">
                             {formatRupiah(item.reservation.total_price)}
                           </span>
-                          <span className="text-xs text-[#7A5E4B]">• {item.payment.method}</span>
+                          <span className="text-xs text-[#7A5E4B]">• {item.payment.method} · {paymentStatusLabel(item.payment.status)}</span>
                         </div>
                       </div>
 
@@ -430,7 +482,6 @@ export const BookingsPage: React.FC = () => {
                                 updateBookingStatus(
                                   item.reservation.reservation_id,
                                   'cancelled',
-                                  'failed',
                                 )
                               }
                               className="px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
@@ -445,21 +496,18 @@ export const BookingsPage: React.FC = () => {
                               <FileText className="w-3.5 h-3.5" />
                               Lihat E-Voucher
                             </Button>
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              onClick={() =>
-                                updateBookingStatus(
-                                  item.reservation.reservation_id,
-                                  'confirmed',
-                                  'paid',
-                                )
-                              }
-                            >
-                              {isReceptionist
-                                ? 'Konfirmasi Lunas (Resepsionis)'
-                                : 'Bayar Sekarang (Simulasi)'}
-                            </Button>
+                            {!isReceptionist && (
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                disabled={payingReservationId === item.reservation.reservation_id}
+                                onClick={() => void startCheckout(item)}
+                              >
+                                {payingReservationId === item.reservation.reservation_id
+                                  ? 'Menyiapkan...'
+                                  : 'Bayar Sekarang'}
+                              </Button>
+                            )}
                           </>
                         )}
 

@@ -3,175 +3,293 @@
 namespace App\Services;
 
 use App\Models\Payment;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 
 class MidtransGateway implements PaymentGateway
 {
     public function charge(array $payload): array
     {
-        /** @var Payment $payment */
+        /** @var Payment|null $payment */
         $payment = $payload['payment'] ?? null;
 
         if (! $payment) {
-            return [
-                'success' => false,
-                'reference' => '',
-                'message' => 'Data pembayaran tidak ditemukan.',
-            ];
+            return $this->failure('Data pembayaran tidak ditemukan.');
         }
 
         $serverKey = config('midtrans.server_key');
-
-        if (! $serverKey) {
-            return (new SimulatedGateway())->charge($payload);
+        if (! $serverKey || ! config('midtrans.client_key')) {
+            return $this->failure('Konfigurasi Midtrans belum lengkap untuk backend dan Snap frontend.');
         }
 
-        $isProd = config('midtrans.is_production', false);
-        $baseUrl = $isProd
+        $amount = (int) round((float) ($payload['amount'] ?? $payment->amount ?? 0));
+        if ($amount < 1) {
+            return $this->failure('Nominal pembayaran Midtrans harus lebih besar dari nol.');
+        }
+
+        $method = (string) ($payload['method'] ?? $payment->method ?? 'transfer');
+        $orderId = (string) ($payload['order_id'] ?? $payment->midtrans_order_id ?? $payment->payment_code);
+        if (! preg_match('/^[A-Za-z0-9._~-]{1,50}$/', $orderId)) {
+            return $this->failure('Order ID pembayaran tidak valid.');
+        }
+
+        $isProduction = (bool) config('midtrans.is_production', false);
+        $url = $isProduction
             ? 'https://app.midtrans.com/snap/v1/transactions'
             : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
-
-        $amount = (float) ($payload['amount'] ?? $payment->amount ?? 0);
-        $method = $payload['method'] ?? $payment->method ?? 'transfer';
-        $orderId = $payment->payment_code;
+        $user = $payment->reservation?->user;
 
         $body = [
             'transaction_details' => [
                 'order_id' => $orderId,
-                'gross_amount' => (int) round($amount),
+                'gross_amount' => $amount,
             ],
             'customer_details' => [
-                'first_name' => $payment->reservation?->user?->name ?? 'Tamu',
-                'email' => $payment->reservation?->user?->email ?? 'tamu@risehotel.id',
-                'phone' => $payment->reservation?->user?->phone ?? '08123456789',
+                'first_name' => $user?->name ?: 'Tamu',
+                'email' => $user?->email ?: 'tamu@risehotel.id',
+                'phone' => $user?->phone ?: '08123456789',
             ],
             'enabled_payments' => $this->enabledPaymentsFor($method),
         ];
 
+        if (in_array(strtolower($method), ['card', 'kartu'], true)) {
+            $body['credit_card'] = ['secure' => true];
+        }
+
         try {
-            $response = Http::withBasicAuth($serverKey, '')
-                ->withHeaders(['Content-Type' => 'application/json', 'Accept' => 'application/json'])
-                ->post($baseUrl, $body);
+            $response = Http::connectTimeout(3)
+                ->timeout(12)
+                ->withBasicAuth($serverKey, '')
+                ->acceptJson()
+                ->post($url, $body);
 
-            if ($response->successful() && isset($response['token'])) {
-                $snapToken = (string) $response['token'];
-                $redirectUrl = $response->input('redirect_url');
-
-                $payment->gateway = 'midtrans';
-                $payment->snap_token = $snapToken;
-                $payment->midtrans_order_id = $orderId;
-                $payment->redirect_url = $redirectUrl;
-                $payment->save();
-
+            $snapToken = $response->json('token');
+            if ($response->successful() && is_string($snapToken) && $snapToken !== '') {
                 return [
                     'success' => true,
                     'reference' => $snapToken,
                     'message' => 'Snap token berhasil dibuat.',
                     'snap_token' => $snapToken,
                     'order_id' => $orderId,
-                    'redirect_url' => $redirectUrl,
+                    'redirect_url' => $response->json('redirect_url'),
                 ];
             }
 
-            $error = $response->json('error_messages.0') ?? 'Gagal membuat transaksi Midtrans.';
+            return $this->classifyChargeFailure($response, $serverKey);
+        } catch (\Throwable $exception) {
+            Log::warning('Midtrans Snap token request failed.', [
+                'order_id' => $orderId,
+                'exception' => $exception::class,
+            ]);
 
-            return [
-                'success' => false,
-                'reference' => '',
-                'message' => (string) $error,
-            ];
-        } catch (\Throwable $e) {
-            Log::error('Midtrans charge error: '.$e->getMessage());
-
-            return [
-                'success' => false,
-                'reference' => '',
-                'message' => 'Gagal terhubung ke Midtrans gateway.',
-            ];
+            return $this->failure('Tidak dapat menghubungi Midtrans. Silakan coba kembali.', [
+                'error_type' => 'network_error',
+                'retryable' => true,
+                'uncertain' => true,
+            ]);
         }
     }
 
     public function refund(array $payload): array
     {
-        /** @var Payment $payment */
+        /** @var Payment|null $payment */
         $payment = $payload['payment'] ?? null;
-
         if (! $payment) {
-            return ['success' => false, 'reference' => '', 'message' => 'Pembayaran tidak ditemukan.'];
+            return $this->failure('Pembayaran tidak ditemukan.');
         }
 
         $serverKey = config('midtrans.server_key');
-
         if (! $serverKey) {
-            return (new SimulatedGateway())->refund($payload);
+            return $this->failure('Midtrans belum dikonfigurasi.');
         }
 
-        $orderId = $payment->midtrans_order_id ?? $payment->payment_code;
-        $isProd = config('midtrans.is_production', false);
-        $baseUrl = $isProd
-            ? "https://api.midtrans.com/v2/{$orderId}/refund"
-            : "https://api.sandbox.midtrans.com/v2/{$orderId}/refund";
+        $orderId = (string) ($payment->midtrans_order_id ?? $payment->payment_code);
+        $isProduction = (bool) config('midtrans.is_production', false);
+        $url = ($isProduction ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com')
+            .'/v2/'.rawurlencode($orderId).'/refund';
 
         try {
-            $response = Http::withBasicAuth($serverKey, '')
-                ->withHeaders(['Content-Type' => 'application/json', 'Accept' => 'application/json'])
-                ->post($baseUrl, [
-                    'refund_key' => 'REF-'.now()->format('YmdHis').Str::upper(Str::random(4)),
-                    'amount' => (int) round((float) $payment->amount),
+            $response = Http::connectTimeout(3)
+                ->timeout(12)
+                ->withBasicAuth($serverKey, '')
+                ->acceptJson()
+                ->post($url, [
+                    // Stable key makes retries of this refund idempotent at the provider.
+                    'refund_key' => 'REF-'.$payment->payment_code,
+                    'amount' => (int) round((float) ($payload['amount'] ?? $payment->amount)),
                 ]);
 
             if ($response->successful()) {
-                return ['success' => true, 'reference' => 'REF-MID-'.now()->format('YmdHis'), 'message' => 'Refund Midtrans berhasil.'];
+                return [
+                    'success' => true,
+                    'reference' => (string) ($response->json('refund_key') ?? 'REF-'.$payment->payment_code),
+                    'message' => 'Refund Midtrans berhasil.',
+                ];
             }
 
-            return ['success' => false, 'reference' => '', 'message' => 'Gagal melakukan refund Midtrans.'];
-        } catch (\Throwable $e) {
-            Log::error('Midtrans refund error: '.$e->getMessage());
+            return $this->failure('Gagal melakukan refund Midtrans.', [
+                'http_status' => $response->status(),
+                'retryable' => $response->serverError(),
+            ]);
+        } catch (\Throwable $exception) {
+            Log::warning('Midtrans refund request failed.', [
+                'payment_id' => $payment->payment_id,
+                'exception' => $exception::class,
+            ]);
 
-            return ['success' => false, 'reference' => '', 'message' => 'Exception refund Midtrans: '.$e->getMessage()];
+            return $this->failure('Tidak dapat menghubungi Midtrans untuk refund.', [
+                'retryable' => true,
+            ]);
         }
     }
 
+    /** @return array{success: bool, status: ?string, data?: array<string, mixed>, not_found?: bool, http_status?: int} */
     public function status(string $orderId): array
     {
         $serverKey = config('midtrans.server_key');
-
         if (! $serverKey) {
-            return ['status' => null];
+            return ['success' => false, 'status' => null];
         }
 
-        $isProd = config('midtrans.is_production', false);
-        $url = ($isProd ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com')."/v2/transactions/{$orderId}";
+        $isProduction = (bool) config('midtrans.is_production', false);
+        $url = ($isProduction ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com')
+            .'/v2/'.rawurlencode($orderId).'/status';
 
         try {
-            $response = Http::withBasicAuth($serverKey, '')
-                ->withHeaders(['Accept' => 'application/json'])
+            $response = Http::connectTimeout(3)
+                ->timeout(12)
+                ->withBasicAuth($serverKey, '')
+                ->acceptJson()
                 ->get($url);
 
-            if ($response->successful()) {
-                $data = $response->json();
-
-                $status = $data['transaction_status'] ?? $data['status'] ?? null;
-
-                return ['status' => $status, 'data' => $data];
+            if ($response->status() === 404) {
+                return [
+                    'success' => true,
+                    'status' => null,
+                    'not_found' => true,
+                    'http_status' => 404,
+                ];
             }
 
-            return ['status' => null];
-        } catch (\Throwable $e) {
-            Log::error('Midtrans status error: '.$e->getMessage());
+            if (! $response->successful()) {
+                return [
+                    'success' => false,
+                    'status' => null,
+                    'http_status' => $response->status(),
+                    'auth_error' => in_array($response->status(), [401, 403], true),
+                ];
+            }
 
-            return ['status' => null];
+            $data = $response->json();
+            if (is_array($data) && (string) ($data['status_code'] ?? '') === '404' && empty($data['transaction_status'])) {
+                return [
+                    'success' => true,
+                    'status' => null,
+                    'not_found' => true,
+                    'http_status' => 404,
+                ];
+            }
+
+            return [
+                'success' => true,
+                'status' => $data['transaction_status'] ?? null,
+                'data' => is_array($data) ? $data : [],
+            ];
+        } catch (\Throwable $exception) {
+            Log::warning('Midtrans status request failed.', [
+                'order_id' => $orderId,
+                'exception' => $exception::class,
+            ]);
+
+            return ['success' => false, 'status' => null];
         }
+    }
+
+    /** @return array{success: false, reference: string, message: string, error_type?: string, retryable?: bool, uncertain?: bool, http_status?: int} */
+    private function failure(string $message, array $metadata = []): array
+    {
+        return array_merge([
+            'success' => false,
+            'reference' => '',
+            'message' => $message,
+        ], $metadata);
+    }
+
+    /** @return array{success: false, reference: string, message: string, error_type: string, retryable: bool, uncertain: bool, http_status: int} */
+    private function classifyChargeFailure(Response $response, string $serverKey): array
+    {
+        $status = $response->status();
+        $errorMessages = $response->json('error_messages');
+        $rawMessages = is_array($errorMessages)
+            ? array_values(array_filter(array_map('strval', $errorMessages), fn (string $m) => $m !== ''))
+            : [];
+        $statusMessage = (string) ($response->json('status_message') ?? '');
+        $firstMessage = $rawMessages[0] ?? $statusMessage;
+        $sanitizedMessage = $firstMessage !== ''
+            ? str_replace($serverKey, '[REDACTED]', $firstMessage)
+            : '';
+        $combined = strtolower(implode(' ', array_merge($rawMessages, [$statusMessage])));
+
+        if (in_array($status, [401, 403], true)) {
+            return $this->failure('Konfigurasi autentikasi Midtrans ditolak oleh gateway. Silakan hubungi pengelola.', [
+                'error_type' => 'auth_error',
+                'http_status' => $status,
+                'retryable' => false,
+                'uncertain' => false,
+            ]);
+        }
+
+        if (in_array($status, [400, 409], true)
+            && preg_match('/order_id.*already|already.*taken|already.*used|already.*paid|sudah.*digunakan|duplicate.*order/i', $combined)) {
+            return $this->failure('Midtrans menolak pembuatan ulang transaksi karena order ID sudah tercatat.', [
+                'error_type' => 'duplicate_order_id',
+                'http_status' => $status,
+                'retryable' => false,
+                'uncertain' => true,
+            ]);
+        }
+
+        if ($status >= 400 && $status < 500 && ! in_array($status, [408, 429], true)) {
+            return $this->failure(
+                $sanitizedMessage !== '' ? $sanitizedMessage : 'Data transaksi ditolak oleh Midtrans.',
+                [
+                    'error_type' => 'validation_error',
+                    'http_status' => $status,
+                    'retryable' => false,
+                    'uncertain' => false,
+                ],
+            );
+        }
+
+        if ($response->successful()) {
+            return $this->failure('Respons Snap token Midtrans tidak lengkap.', [
+                'error_type' => 'invalid_response',
+                'http_status' => $status,
+                'retryable' => false,
+                'uncertain' => true,
+            ]);
+        }
+
+        return $this->failure('Midtrans sedang tidak tersedia. Silakan coba kembali.', [
+            'error_type' => in_array($status, [408, 429], true) ? 'rate_limited' : 'server_error',
+            'http_status' => $status,
+            'retryable' => true,
+            'uncertain' => true,
+        ]);
     }
 
     private function enabledPaymentsFor(string $method): array
     {
         return match (strtolower($method)) {
-            'qris' => ['gopay', 'qris'],
-            'card' => ['credit_card'],
-            default => ['bca_va', 'mandiri_bill', 'bni_va', 'bri_va', 'permata_va'],
+            'qris' => ['qris', 'gopay'],
+            'card', 'kartu' => ['credit_card'],
+            'bca_va' => ['bca_va'],
+            'bni_va' => ['bni_va'],
+            'bri_va' => ['bri_va'],
+            'mandiri_bill' => ['echannel'],
+            'permata_va' => ['permata_va'],
+            default => ['bca_va', 'echannel', 'bni_va', 'bri_va', 'permata_va'],
         };
     }
 }

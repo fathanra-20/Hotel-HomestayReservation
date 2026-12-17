@@ -144,6 +144,8 @@ trait PresentsData
             'method' => $payment->method,
             'amount' => (float) $payment->amount,
             'status' => $payment->status,
+            'gateway' => $payment->gateway,
+            'gateway_status' => $payment->gateway_status,
             'paid_at' => $payment->paid_at?->toIso8601String(),
             'created_at' => $payment->created_at?->toIso8601String(),
             'updated_at' => $payment->updated_at?->toIso8601String(),

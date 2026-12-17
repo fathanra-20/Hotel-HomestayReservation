@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
             return match (strtolower($driver)) {
                 'midtrans' => new MidtransGateway(),
                 'simulated' => new SimulatedGateway(),
-                default => new SimulatedGateway(),
+                default => throw new \InvalidArgumentException('Unsupported payment gateway driver.'),
             };
         });
     }
@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->isProduction()) {
-            DB::prohibitDestructiveCommands($this->app);
+            DB::prohibitDestructiveCommands();
         }
     }
 }

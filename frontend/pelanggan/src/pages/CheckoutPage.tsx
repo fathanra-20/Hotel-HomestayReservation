@@ -13,6 +13,7 @@ import {
   Lock,
   Sparkles,
   CheckCircle2,
+  AlertCircle,
   ArrowRight,
   Star,
   MapPin,
@@ -37,10 +38,19 @@ import {
 } from '../utils/format';
 import type { BookingRecord } from '../types';
 import type { Voucher } from '../types';
-import { checkRoomTypeAvailabilityForRoomNumber, listVouchers } from '../services/hotelService';
+import { checkRoomTypeAvailabilityForRoomNumber, listVouchers, paymentMethodToCode } from '../services/hotelService';
+import { openSnapCheckout, type CustomerPaymentState, type SnapCheckoutIntent } from '../services/midtransSnap';
 
 type PaymentMethodKey = 'va' | 'qris' | 'card' | 'receptionist';
 type BankKey = 'BCA' | 'MANDIRI' | 'BNI' | 'BRI';
+
+const PAYMENT_STATE_LABELS: Record<CustomerPaymentState, string> = {
+  pending: 'Menunggu pembayaran/konfirmasi',
+  paid: 'Lunas',
+  failed: 'Pembayaran gagal',
+  cancelled: 'Pembayaran dibatalkan',
+  expired: 'Pembayaran kedaluwarsa',
+};
 
 const PREFERENCE_OPTIONS = [
   'Kamar Bebas Asap Rokok',
@@ -93,7 +103,7 @@ function formatVoucherValidUntil(value?: string | null): string {
 export const CheckoutPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
-  const { addBooking } = useBookings();
+  const { addBooking, startPayment, refreshBookings } = useBookings();
 
   const roomTypeId = Number(searchParams.get('roomTypeId')) || 1;
   const room = useMemo(
@@ -156,6 +166,56 @@ export const CheckoutPage: React.FC = () => {
   const [agreedTerms, setAgreedTerms] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedRecord, setConfirmedRecord] = useState<BookingRecord | null>(null);
+  const [paymentState, setPaymentState] = useState<CustomerPaymentState>('pending');
+  const [paymentMessage, setPaymentMessage] = useState('');
+  const [isRetryingPayment, setIsRetryingPayment] = useState(false);
+
+  const handleCanonicalPaymentStatus = (snapshot: { payment_status: CustomerPaymentState; reservation_status: string }) => {
+    setPaymentState(snapshot.payment_status);
+    setPaymentMessage(
+      snapshot.payment_status === 'paid' && snapshot.reservation_status === 'cancelled'
+        ? 'Midtrans mencatat pembayaran setelah reservasi dibatalkan. Reservasi tidak diaktifkan kembali; hubungi pengelola untuk refund/rekonsiliasi.'
+        : 'Status diperbarui dari server pembayaran.',
+    );
+    void refreshBookings();
+  };
+
+  const showSnapCheckout = async (checkout: SnapCheckoutIntent) => {
+    try {
+      setPaymentMessage('Selesaikan pembayaran pada halaman Midtrans. Status akan dikonfirmasi oleh server.');
+      await openSnapCheckout(
+        checkout,
+        handleCanonicalPaymentStatus,
+        (message) => setPaymentMessage(`${message} Status reservasi tetap menunggu konfirmasi server.`),
+      );
+    } catch (error) {
+      setPaymentMessage(error instanceof Error ? error.message : 'Snap Checkout belum dapat dibuka.');
+    }
+  };
+
+  const retryPayment = async () => {
+    if (!confirmedRecord || isRetryingPayment) return;
+    setIsRetryingPayment(true);
+    try {
+      const result = await startPayment(
+        confirmedRecord.reservation.reservation_id,
+        paymentMethodToCode(confirmedRecord.payment.method),
+      );
+      setConfirmedRecord(result.record);
+      setPaymentState(result.paymentState);
+      setPaymentMessage(
+        result.message
+          || (!result.checkout && result.paymentState === 'pending' && paymentMethodToCode(result.record.payment.method) !== 'tunai'
+            ? 'Token pembayaran Midtrans belum tersedia. Silakan coba buka pembayaran lagi.'
+            : ''),
+      );
+      if (result.checkout?.snap_token) await showSnapCheckout(result.checkout);
+    } catch (error) {
+      setPaymentMessage(error instanceof Error ? error.message : 'Pembayaran belum dapat dimulai.');
+    } finally {
+      setIsRetryingPayment(false);
+    }
+  };
 
   const togglePreference = (pref: string) => {
     setPreferences((prev) =>
@@ -257,7 +317,6 @@ export const CheckoutPage: React.FC = () => {
     const deadline = new Date(now.getTime() + 60 * 60 * 1000);
     const reservationId = Math.floor(100000 + Math.random() * 899999);
     const bookingCode = `#RI-${reservationId}`;
-    const isReceptionist = paymentMethod === 'receptionist';
 
     const newRecord: BookingRecord = {
       reservation: {
@@ -271,7 +330,7 @@ export const CheckoutPage: React.FC = () => {
         guest_count: guests,
         price_per_night: room.price,
         total_price: totalPayment,
-        status: isReceptionist ? 'pending' : 'confirmed',
+        status: 'pending',
         payment_deadline: deadline.toISOString(),
         created_at: now.toISOString(),
         updated_at: now.toISOString(),
@@ -282,8 +341,8 @@ export const CheckoutPage: React.FC = () => {
         reservation_id: reservationId,
         method: resolvePaymentLabel(),
         amount: totalPayment,
-        status: isReceptionist ? 'pending' : 'paid',
-        paid_at: isReceptionist ? undefined : now.toISOString(),
+        status: 'pending',
+        paid_at: undefined,
         created_at: now.toISOString(),
         updated_at: now.toISOString(),
       },
@@ -304,7 +363,7 @@ export const CheckoutPage: React.FC = () => {
           log_id: Date.now(),
           reservation_id: reservationId,
           old_status: 'draft',
-          new_status: isReceptionist ? 'pending' : 'confirmed',
+          new_status: 'pending',
           changed_by: user?.user_id || 1,
           changed_at: now.toISOString(),
         },
@@ -313,10 +372,18 @@ export const CheckoutPage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const savedRecord = await addBooking(newRecord);
-      setConfirmedRecord(savedRecord);
+      const result = await addBooking(newRecord);
+      setConfirmedRecord(result.record);
+      setPaymentState(result.paymentState);
+      setPaymentMessage(
+        result.message
+          || (!result.checkout && result.paymentState === 'pending' && paymentMethodToCode(result.record.payment.method) !== 'tunai'
+            ? 'Token pembayaran Midtrans belum tersedia. Silakan coba buka pembayaran lagi.'
+            : ''),
+      );
       setStep(3);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (result.checkout?.snap_token) await showSnapCheckout(result.checkout);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Gagal menyimpan reservasi. Silakan coba lagi.');
     } finally {
@@ -426,17 +493,35 @@ export const CheckoutPage: React.FC = () => {
           <div className="max-w-3xl mx-auto bg-white border border-[#EAE2D6] rounded-3xl p-8 sm:p-10 shadow-lg space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#EAE2D6]">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-6 h-6" />
-                </div>
+                {paymentState === 'paid' && confirmedRecord.reservation.status !== 'cancelled' ? (
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-6 h-6" />
+                  </div>
+                ) : paymentState === 'pending' ? (
+                  <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                    <Clock className="w-6 h-6" />
+                  </div>
+                ) : (
+                  <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center shrink-0">
+                    <AlertCircle className="w-6 h-6" />
+                  </div>
+                )}
                 <div>
                   <p className="text-[11px] font-bold tracking-widest uppercase text-[#C5A059]">
-                    RESERVASI BERHASIL DICATAT
+                    {paymentState === 'paid' && confirmedRecord.reservation.status !== 'cancelled'
+                      ? 'PEMBAYARAN TERKONFIRMASI'
+                      : paymentState === 'pending'
+                        ? 'MENUNGGU PEMBAYARAN'
+                        : 'STATUS RESERVASI & PEMBAYARAN'}
                   </p>
                   <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#4A2E1B]">
-                    {confirmedRecord.payment.method === 'Bayar di Resepsionis'
-                      ? 'Menunggu Pembayaran di Resepsionis'
-                      : 'Pembayaran & Reservasi Dikonfirmasi'}
+                    {paymentState === 'paid' && confirmedRecord.reservation.status === 'cancelled'
+                      ? 'Pembayaran Terbaca, Reservasi Dibatalkan'
+                      : paymentState === 'paid'
+                        ? 'Pembayaran & Reservasi Dikonfirmasi'
+                        : paymentState === 'pending' && confirmedRecord.payment.method === 'Bayar di Resepsionis'
+                        ? 'Menunggu Pembayaran di Resepsionis'
+                        : PAYMENT_STATE_LABELS[paymentState]}
                   </h1>
                 </div>
               </div>
@@ -447,6 +532,32 @@ export const CheckoutPage: React.FC = () => {
               >
                 {confirmedRecord.reservation.booking_code}
               </Badge>
+            </div>
+
+            <div
+              className={`rounded-xl border p-4 text-sm ${
+                paymentState === 'paid'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : paymentState === 'pending'
+                    ? 'border-amber-200 bg-amber-50 text-amber-900'
+                    : 'border-red-200 bg-red-50 text-red-800'
+              }`}
+              aria-live="polite"
+            >
+              <strong>Status pembayaran: {PAYMENT_STATE_LABELS[paymentState]}</strong>
+              <p className="mt-1 text-xs">{paymentMessage || 'Status reservasi mengikuti konfirmasi backend, bukan callback browser.'}</p>
+              {paymentState === 'pending' && confirmedRecord.payment.method !== 'Bayar di Resepsionis' && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  disabled={isRetryingPayment}
+                  onClick={retryPayment}
+                >
+                  {isRetryingPayment ? 'Menyiapkan pembayaran...' : 'Coba buka pembayaran lagi'}
+                </Button>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FDFBF7] border border-[#EAE2D6] rounded-2xl p-5 text-xs">

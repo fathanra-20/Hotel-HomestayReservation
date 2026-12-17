@@ -10,6 +10,21 @@ export const PAYMENT_STATUS_OPTIONS = [
     badgeClass: 'bg-status-pending-bg text-status-pending-text',
   },
   {
+    value: 'failed',
+    label: 'Gagal',
+    badgeClass: 'bg-status-cancelled-bg text-status-cancelled-text',
+  },
+  {
+    value: 'cancelled',
+    label: 'Dibatalkan',
+    badgeClass: 'bg-status-cancelled-bg text-status-cancelled-text',
+  },
+  {
+    value: 'expired',
+    label: 'Kedaluwarsa',
+    badgeClass: 'bg-status-cancelled-bg text-status-cancelled-text',
+  },
+  {
     value: 'refunded',
     label: 'Dikembalikan',
     badgeClass: 'bg-status-cancelled-bg text-status-cancelled-text',
