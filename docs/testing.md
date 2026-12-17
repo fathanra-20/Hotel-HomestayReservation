@@ -1,50 +1,57 @@
-# Skenario Pengujian Sistem (Black-Box Testing)
+# Uji Manual
 
-Dokumen ini berisi daftar kasus uji fungsional untuk memvalidasi alur **Pelanggan**, **Pengelola**, dan aturan bisnis **Backend/Database** pada aplikasi Reservasi Hotel & Homestay.
+Jalankan backend (`php artisan serve`), frontend pelanggan (`npm run dev`), dan frontend
+pengelola (`npm run dev`) di lokal. Isi kolom **Hasil** setelah mengeksekusi skenario.
 
----
+## Fitur Wajib
 
-## 1. Modul Autentikasi & Hak Akses (`USERS`)
+| Skenario | Langkah | Hasil diharapkan | Hasil |
+| :--- | :--- | :--- | :--- |
+| Register pelanggan | Buka `/auth`, pilih Daftar Baru, isi nama, telepon, email unik, kata sandi, lalu submit. | Akun tersimpan dengan role `pelanggan`, token disimpan, dan diarahkan ke `/rooms`. | |
+| Login pelanggan | Logout lalu login kembali dengan email dan kata sandi terdaftar. | Login berhasil dan halaman `/bookings` dapat dibuka. | |
+| Login pengelola | Buka aplikasi pengelola pada `/login`, masuk dengan akun role `pengelola`. | Login berhasil dan dashboard dapat diakses. Akun pelanggan ditolak dengan pesan error. | |
+| ProtectedRoute | Buka `/checkout`, `/bookings`, atau `/admin/reservasi` tanpa login. | Diarahkan ke halaman login aplikasi terkait. | |
+| CRUD tipe kamar | Pengelola membuat tipe kamar, mengubah harga, lalu menghapus tipe yang tidak memiliki kamar. | Data berubah di tabel dan API; tipe yang masih memiliki kamar ditolak 409. | |
+| CRUD kamar | Tambah nomor kamar baru untuk tipe yang ada, ubah status ke `Maintenance`, lalu coba hapus kamar dengan reservasi aktif. | Kamar tersimpan; kamar maintenance tidak muncul di pencarian tersedia; hapus kamar dengan reservasi aktif ditolak 409. | |
+| CRUD fasilitas | Tambah fasilitas, atur tipe kamar pemakai melalui modal, ubah nama, lalu hapus fasilitas. | Relasi `room_type_facilities` berubah dan tampil pada data tipe kamar. | |
+| Pencarian kamar tersedia | Panggil `GET /api/rooms/available?check_in=...&check_out=...&guests=2` atau filter ketersediaan pengelola. | Hanya kamar `Aktif` yang kapasitasnya cukup dan tidak bentrok yang tampil. | |
+| Buat reservasi | Pilih kamar dan tanggal, isi data tamu, pilih metode pembayaran, lalu konfirmasi. | Reservasi dibuat dengan kode unik; pembayaran non-tunai langsung lunas dan berstatus `confirmed`; tunai tetap `pending`. | |
+| Riwayat status | Pengelola membuka detail reservasi. | Drawer menampilkan log status dari `reservation_status_logs` berurutan. | |
+| Landing page | Buka `/` pelanggan. | Hero, tipe kamar unggulan beserta harga, CTA "Cari Kamar", fasilitas singkat, navbar, dan footer tampil. | |
 
-| ID | Skenario Pengujian | Langkah / Input Uji | Hasil yang Diharapkan (Expected) | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **AUTH-01** | Registrasi akun pelanggan baru | Isi nama, email unik, nomor HP, dan password valid pada form Register. | Akun tersimpan dengan `role = pelanggan`, mengembalikan token/sesi aktif, dan masuk ke halaman utama. | `[ ]` |
-| **AUTH-02** | Validasi email duplikat saat registrasi | Daftar menggunakan alamat email yang sudah terdaftar di database. | Sistem menolak registrasi dengan status `422` dan menampilkan pesan bahwa email sudah digunakan. | `[ ]` |
-| **AUTH-03** | Login sebagai Pelanggan | Masukkan kredensial akun ber-role `pelanggan`. | Berhasil login dan diarahkan ke antarmuka Pelanggan (`/`). | `[ ]` |
-| **AUTH-04** | Login sebagai Pengelola | Masukkan kredensial akun ber-role `pengelola`. | Berhasil login dan memiliki akses penuh ke Dashboard Pengelola (`/admin`). | `[ ]` |
-| **AUTH-05** | Proteksi endpoint/halaman Pengelola | Akses API/halaman Pengelola menggunakan akun `pelanggan` atau tanpa token login. | Sistem menolak akses dengan respons `401 Unauthorized` atau `403 Forbidden`. | `[ ]` |
+## Aturan Bisnis
 
----
+| Skenario | Langkah | Hasil diharapkan | Hasil |
+| :--- | :--- | :--- | :--- |
+| A - Double booking | Buat reservasi untuk kamar dan tanggal yang sudah dipesan (status bukan cancelled). | Server menolak dengan status `409` dan pesan bentrok. | |
+| A - Pergantian hari | Buat reservasi baru pada kamar yang sama dengan `check_in` tepat di tanggal `check_out` reservasi sebelumnya. | Reservasi berhasil dibuat (tidak dianggap bentrok). | |
+| B - Tanggal tidak valid | Kirim reservasi dengan `check_out <= check_in`. | Server menolak dengan status `422`. | |
+| B - Check-in masa lalu | Kirim reservasi dengan `check_in` sebelum hari ini. | Server menolak dengan status `422`. | |
+| C - Harga dan malam | Buat reservasi 2 malam dan periksa respons API. | `total_nights=2`; `total_price = price_per_night x 2` dihitung server; nilai kiriman klien diabaikan. | |
+| Role pelanggan | Dengan token pelanggan, panggil endpoint pengelola, mis. `POST /api/room-types`. | Ditolak dengan status `403`. | |
+| Tanpa token | Panggil `GET /api/reservations` tanpa header Authorization. | Ditolak dengan status `401`. | |
 
-## 2. Modul Master Data Pengelola (`ROOM_TYPES`, `ROOMS`, `FACILITIES`)
+## Pembayaran dan Status
 
-| ID | Skenario Pengujian | Langkah / Input Uji | Hasil yang Diharapkan (Expected) | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **MSTR-01** | Tambah tipe kamar & relasi fasilitas | Buat tipe kamar baru beserta harga/malam, kapasitas, foto, dan centang beberapa fasilitas. | Tipe kamar tersimpan dan relasi fasilitas tercatat pada tabel pivot `room_type_facilities`. | `[ ]` |
-| **MSTR-02** | Tambah unit kamar fisik | Tambahkan nomor kamar (misal `SV-103`) yang terhubung ke salah satu tipe kamar. | Kamar berhasil disimpan; duplikasi nomor kamar yang sama ditolak oleh sistem. | `[ ]` |
-| **MSTR-03** | Ubah status kamar ke `maintenance` | Ubah status unit kamar dari `aktif` menjadi `maintenance`. | Status tersimpan dan unit kamar otomatis tidak dihitung sebagai kamar tersedia di sisi Pelanggan. | `[ ]` |
-| **MSTR-04** | Kelola master fasilitas | Tambah, ubah ikon/nama, dan hapus fasilitas yang tidak terikat reservasi aktif. | Perubahan fasilitas langsung tercermin pada daftar tipe kamar terkait. | `[ ]` |
+| Skenario | Langkah | Hasil diharapkan | Hasil |
+| :--- | :--- | :--- | :--- |
+| Pembayaran non-tunai | Buat reservasi dengan metode transfer/QRIS/kartu; panggil `POST /api/reservations/{id}/pay`. | Payment menjadi `paid`, reservasi menjadi `confirmed`, log status bertambah. | |
+| Pembayaran tunai | Buat reservasi metode `tunai` (tetap `pending`), lalu pengelola menekan konfirmasi pembayaran tunai. | `POST /reservations/{id}/pay` membuat/memperbarui payment menjadi `paid`; reservasi menjadi `confirmed`. | |
+| Check-in tanpa bayar | Pengelola mencoba `PATCH /reservations/{id}/status` ke `checked_in` saat payment masih `pending`. | Ditolak `422` dengan pesan pembayaran belum lunas. | |
+| Alur check-in selesai | Setelah `confirmed`, pengelola ubah ke `checked_in` lalu `completed`. | Setiap transisi berhasil dan tercatat di riwayat status. | |
+| Pembatalan belum bayar | Batalkan reservasi `pending` atau `confirmed` yang bukan `paid`. | Reservasi menjadi `cancelled`; payment tidak di-refund. | |
+| Pembatalan sudah bayar | Batalkan reservasi `confirmed` dengan payment `paid`. | Reservasi menjadi `cancelled` dan payment menjadi `refunded` melalui gateway simulasi. | |
+| Validasi nominal | Kirim amount palsu pada request pembayaran. | Server tetap memakai `reservations.total_price`. | |
 
----
+## Docker dan VPS
 
-## 3. Modul Ketersediaan & Anti-Double Booking (`RESERVATIONS`)
-
-| ID | Skenario Pengujian | Langkah / Input Uji | Hasil yang Diharapkan (Expected) | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **BOOK-01** | Pencarian kamar berdasarkan tanggal | Cari kamar tersedia untuk rentang `check_in` dan `check_out` serta jumlah tamu tertentu. | Hanya menampilkan tipe/unit kamar berstatus `aktif` dengan kapasitas mencukupi dan bebas bentrok jadwal. | `[ ]` |
-| **BOOK-02** | Buat reservasi baru oleh Pelanggan | Pilih kamar tersedia, konfirmasi tanggal menginap, dan submit checkout. | Reservasi terbuat dengan `booking_code` unik, `total_nights` & `total_price` terhitung akurat oleh server, `status = pending`, dan `payment_deadline` terisi. | `[ ]` |
-| **BOOK-03** | Validasi *anti-double booking* (bentrok) | Ajukan reservasi baru pada unit kamar yang sama dengan tanggal bertumpuk (`existing.check_in < new.check_out` dan `existing.check_out > new.check_in`). | Server menolak transaksi dan mengembalikan pesan bahwa kamar tidak tersedia pada tanggal tersebut. | `[ ]` |
-| **BOOK-04** | Reservasi berurutan di tanggal check-out | Ajukan reservasi baru pada unit kamar yang sama dengan `check_in` tepat di tanggal `check_out` tamu sebelumnya. | Reservasi diizinkan dan berhasil dibuat karena tidak terjadi tumpang tindih malam menginap. | `[ ]` |
-| **BOOK-05** | Kalender ketersediaan 7 hari (Pengelola) | Buka halaman Ketersediaan Kamar di panel Pengelola dan filter berdasarkan tipe kamar. | Grid 7 hari menampilkan status akurat (`Tersedia`, `Terisi/Pending`, atau `Maintenance`) sesuai data reservasi. | `[ ]` |
-
----
-
-## 4. Modul Pembayaran & Siklus Status (`PAYMENTS`, `RESERVATION_STATUS_LOGS`)
-
-| ID | Skenario Pengujian | Langkah / Input Uji | Hasil yang Diharapkan (Expected) | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **PAY-01** | Simulasi pembayaran non-tunai (Pelanggan) | Lakukan konfirmasi pembayaran simulasi (`transfer`/`qris`/`ewallet`) sebelum melewati `payment_deadline`. | Status pembayaran berubah menjadi `paid` (`paid_at` terisi), status reservasi menjadi `confirmed`, dan log perubahan tercatat. | `[ ]` |
-| **PAY-02** | Konfirmasi pembayaran tunai oleh Pengelola | Pada reservasi `pending`, klik konfirmasi pembayaran tunai di panel Pengelola. | Terbentuk entri di tabel `payments` (`method = tunai`, `status = paid`), reservasi berubah `confirmed`, dan tercatat `changed_by` ID Pengelola. | `[ ]` |
-| **PAY-03** | Kedaluwarsa batas waktu bayar (*deadline*) | Akses detail reservasi `pending` yang sudah melewati waktu `payment_deadline`. | Sistem otomatis mengubah status reservasi menjadi `cancelled` sehingga kamar kembali tersedia untuk tamu lain. | `[ ]` |
-| **PAY-04** | Alur Check-in hingga Selesai | Pengelola mengubah status reservasi dari `confirmed` -> `checked_in` -> `completed`. | Setiap transisi status valid tersimpan dan tampil berurutan di panel Riwayat Status Reservasi. | `[ ]` |
-| **PAY-05** | Pembatalan reservasi yang sudah lunas | Batalkan reservasi yang status pembayarannya sudah `paid`. | Status reservasi menjadi `cancelled` dan status pembayaran terkait diperbarui menjadi `refunded`. | `[ ]` |
+| Skenario | Langkah | Hasil diharapkan | Hasil |
+| :--- | :--- | :--- | :--- |
+| Data persisten | Buat data, jalankan `docker compose down`, lalu `docker compose up -d`. | Data database dan storage tetap ada setelah container hidup kembali. | |
+| Restart otomatis | Matikan/restart container atau host, lalu cek `docker compose ps`. | Container kembali berjalan (`restart: unless-stopped`). | |
+| Port database tertutup | Cek `docker compose ps` dan coba akses port 3306 dari luar host. | Hanya proxy yang mempublikasikan 80/443; port database tidak terbuka ke publik. | |
+| Log container | Jalankan `docker compose logs --tail=100 app` dan `docker compose logs proxy`. | Log tampil; driver `json-file` dengan rotasi 10 MB x 3. | |
+| HTTPS valid | Buka kedua domain dengan `https://`. | Sertifikat valid dan konten aplikasi tampil. | |
+| Dua domain aktif | Buka domain pelanggan dan domain pengelola. | Pelanggan tampil di domain pelanggan; panel pengelola tampil di domain pengelola; `/api` berfungsi di keduanya. | |
+| Batas memori | Jalankan `docker stats` saat beban normal. | Pemakaian memori di bawah batas: db <= 1 GB, app <= 512 MB, proxy/web <= 128 MB. | |
+| Migrasi manual | Jalankan `docker compose exec app php artisan migrate --force`. | Migrasi berjalan dan tidak dipanggil otomatis saat container start. | |

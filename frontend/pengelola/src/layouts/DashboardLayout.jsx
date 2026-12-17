@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import {
   BedIcon,
   CalendarIcon,
@@ -142,6 +143,13 @@ function Topbar({ title = 'Dashboard', onMenuClick }) {
 
 export default function DashboardLayout({ children, title = 'Dashboard', activeNav }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleLogout() {
+    await logout()
+    navigate('/login', { replace: true })
+  }
 
   return (
     <div className="min-h-screen w-full bg-surface-page">
@@ -220,14 +228,14 @@ export default function DashboardLayout({ children, title = 'Dashboard', activeN
           <p className="mx-6 mt-[17px] text-[12px] font-bold leading-[18px] text-ink">
             Akun Pengelola
           </p>
-          <a
-            href="#"
-            onClick={(event) => event.preventDefault()}
+          <button
+            type="button"
+            onClick={handleLogout}
             className="mx-4 mt-[18px] flex h-[44px] items-center rounded-md pl-[14px] text-[13px] font-semibold leading-[19.5px] text-muted transition hover:bg-brand-soft"
           >
             <LogoutIcon className="h-5 w-5 shrink-0" />
             <span className="ml-[12px]">Keluar</span>
-          </a>
+          </button>
         </div>
       </aside>
 

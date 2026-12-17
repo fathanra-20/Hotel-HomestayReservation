@@ -5,8 +5,8 @@ import RoomSummaryCard from '../components/dashboard/RoomSummaryCard'
 import StatCard from '../components/dashboard/StatCard'
 import ArrowLinkButton from '../components/ui/ArrowLinkButton'
 import DashboardLayout from '../layouts/DashboardLayout'
-import { listReservasi } from '../services/reservasiService'
-import { listKamar } from '../services/kamarService'
+import { listReservasi, refreshReservasi } from '../services/reservasiService'
+import { listKamar, refreshKamar } from '../services/kamarService'
 import { formatRupiah } from '../utils/format'
 import {
   QUICK_ACCESS,
@@ -172,15 +172,24 @@ export default function DashboardPage() {
       })
     }
 
-    updateDashboardData()
-    const intervalId = window.setInterval(updateDashboardData, 60000)
-    document.addEventListener('visibilitychange', updateDashboardData)
-    window.addEventListener('storage', updateDashboardData)
+    async function syncAndUpdateDashboard() {
+      try {
+        await Promise.all([refreshReservasi(), refreshKamar()])
+      } catch {
+        // keep the current snapshot when the API is unreachable
+      }
+      updateDashboardData()
+    }
+
+    syncAndUpdateDashboard()
+    const intervalId = window.setInterval(syncAndUpdateDashboard, 60000)
+    document.addEventListener('visibilitychange', syncAndUpdateDashboard)
+    window.addEventListener('storage', syncAndUpdateDashboard)
 
     return () => {
       window.clearInterval(intervalId)
-      document.removeEventListener('visibilitychange', updateDashboardData)
-      window.removeEventListener('storage', updateDashboardData)
+      document.removeEventListener('visibilitychange', syncAndUpdateDashboard)
+      window.removeEventListener('storage', syncAndUpdateDashboard)
     }
   }, [])
 

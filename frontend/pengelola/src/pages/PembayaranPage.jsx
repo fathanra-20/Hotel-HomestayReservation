@@ -48,8 +48,8 @@ export default function PembayaranPage() {
       await new Promise((resolve) => window.setTimeout(resolve, 500))
       const data = await listPembayaran()
       setRows(data)
-    } catch {
-      setError('Gagal memuat data pembayaran.')
+    } catch (err) {
+      setError(err?.message || 'Gagal memuat data pembayaran.')
     } finally {
       setLoading(false)
     }

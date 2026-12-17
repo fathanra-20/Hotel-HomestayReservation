@@ -9,6 +9,7 @@ import {
   createTipeKamar,
   deleteTipeKamar,
   listTipeKamar,
+  refreshTipeKamar,
   updateTipeKamar,
 } from '../services/tipeKamarService'
 
@@ -19,6 +20,22 @@ export default function TipeKamarPage() {
   const [deleting, setDeleting] = useState(null)
   const [detail, setDetail] = useState(null)
   const [toast, setToast] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      try {
+        const data = await refreshTipeKamar()
+        if (!cancelled) setRows(data)
+      } catch (err) {
+        if (!cancelled) setToast(err?.message || 'Gagal memuat data tipe kamar.')
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -45,27 +62,36 @@ export default function TipeKamarPage() {
     setEditing(null)
   }
 
-  function handleSubmit(values) {
-    if (editing) {
-      updateTipeKamar(editing.id, values)
-    } else {
-      createTipeKamar(values)
+  async function handleSubmit(values) {
+    try {
+      if (editing) {
+        await updateTipeKamar(editing.id, values)
+      } else {
+        await createTipeKamar(values)
+      }
+      closeForm()
+      refresh()
+      setToast('Data Berhasil Di Simpan')
+    } catch (err) {
+      setToast(err?.message || 'Gagal menyimpan data tipe kamar.')
     }
-    closeForm()
-    refresh()
-    setToast('Data Berhasil Di Simpan')
   }
 
   function handleDelete(item) {
     setDeleting(item)
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!deleting) return
-    deleteTipeKamar(deleting.id)
-    setDeleting(null)
-    refresh()
-    setToast('Data Berhasil Di Hapus')
+    try {
+      await deleteTipeKamar(deleting.id)
+      setDeleting(null)
+      refresh()
+      setToast('Data Berhasil Di Hapus')
+    } catch (err) {
+      setDeleting(null)
+      setToast(err?.message || 'Gagal menghapus data tipe kamar.')
+    }
   }
 
   return (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, User as UserIcon, Phone, Star } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
@@ -18,8 +18,12 @@ export const AuthPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleReady, setGoogleReady] = useState(false);
+  const googleButtonRef = useRef<HTMLDivElement | null>(null);
+  const googleHandlerRef = useRef<(credential: string) => void>(() => undefined);
 
-  const { login } = useAuth();
+  const { login, register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -27,7 +31,7 @@ export const AuthPage: React.FC = () => {
     setError('');
   }, [searchParams]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -40,14 +44,94 @@ export const AuthPage: React.FC = () => {
       return;
     }
 
-    login(email.trim(), mode === 'register' ? name.trim() : undefined, phone.trim() || undefined);
-    navigate('/rooms');
+    try {
+      if (mode === 'register') {
+        await register({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          password,
+        });
+      } else {
+        await login(email.trim(), undefined, undefined, password);
+      }
+      navigate('/rooms');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Terjadi kesalahan. Silakan coba lagi.');
+    }
   };
 
-  const handleGoogleLogin = () => {
-    login('tamu.rise@gmail.com', 'Nadira Kusuma', '+62 812-8899-1122');
-    navigate('/rooms');
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+
+  const handleGoogleCredential = async (credential: string) => {
+    setError('');
+    setGoogleLoading(true);
+    try {
+      await loginWithGoogle(credential);
+      navigate('/rooms');
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Masuk dengan Google gagal. Silakan coba lagi.',
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
   };
+
+  googleHandlerRef.current = (credential: string) => {
+    void handleGoogleCredential(credential);
+  };
+
+  useEffect(() => {
+    if (!googleClientId) return undefined;
+
+    let cancelled = false;
+    let timer: number | undefined;
+
+    const initialize = () => {
+      if (cancelled || !window.google?.accounts?.id) return false;
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        locale: 'id',
+        callback: (response) => {
+          if (response.credential) {
+            googleHandlerRef.current(response.credential);
+          } else {
+            setError('Masuk dengan Google gagal. Silakan coba lagi.');
+          }
+        },
+      });
+      if (googleButtonRef.current) {
+        window.google.accounts.id.renderButton(googleButtonRef.current, {
+          theme: 'outline',
+          size: 'large',
+          shape: 'rectangular',
+          text: 'signin_with',
+          logo_alignment: 'left',
+          width: 340,
+          locale: 'id',
+        });
+      }
+      setGoogleReady(true);
+      return true;
+    };
+
+    if (!initialize()) {
+      timer = window.setInterval(() => {
+        if (initialize()) {
+          if (timer) window.clearInterval(timer);
+        }
+      }, 300);
+    }
+
+    return () => {
+      cancelled = true;
+      if (timer) window.clearInterval(timer);
+    };
+  }, [googleClientId]);
+
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FDFBF7]">
@@ -143,41 +227,6 @@ export const AuthPage: React.FC = () => {
                 >
                   Daftar Baru
                 </button>
-              </div>
-
-              {/* Google Login Simulation */}
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6] hover:border-[#9B6B43] hover:bg-[#F7F3EC] transition-colors flex items-center justify-center gap-2.5 text-xs font-semibold text-[#4A2E1B] cursor-pointer"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#EA4335"
-                    d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
-                  />
-                  <path
-                    fill="#4285F4"
-                    d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z"
-                  />
-                </svg>
-                {mode === 'login' ? 'Masuk cepat dengan Google' : 'Daftar cepat dengan Google'}
-              </button>
-
-              <div className="relative flex items-center justify-center">
-                <div className="border-t border-[#EAE2D6] w-full" />
-                <span className="bg-white px-3 text-[10px] font-bold tracking-widest uppercase text-[#9B6B43] shrink-0">
-                  ATAU GUNAKAN SUREL
-                </span>
-                <div className="border-t border-[#EAE2D6] w-full" />
               </div>
 
               {error && (
@@ -288,6 +337,56 @@ export const AuthPage: React.FC = () => {
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </form>
+
+              <div className="relative flex items-center justify-center">
+                <div className="border-t border-[#EAE2D6] w-full" />
+                <span className="bg-white px-3 text-[10px] font-bold tracking-widest uppercase text-[#9B6B43] shrink-0">
+                  atau
+                </span>
+                <div className="border-t border-[#EAE2D6] w-full" />
+              </div>
+
+              <div className="space-y-2">
+                {googleClientId ? (
+                  <div className="flex min-h-[44px] justify-center overflow-hidden rounded-xl">
+                    <div ref={googleButtonRef} className="flex justify-center" />
+                  </div>
+                ) : null}
+                {(!googleClientId || !googleReady) && (
+                  <button
+                    type="button"
+                    disabled={googleLoading}
+                    onClick={() => {
+                      if (!googleClientId) {
+                        setError(
+                          'Masuk dengan Google belum dikonfigurasi. Silakan hubungi pengelola.',
+                        );
+                      }
+                    }}
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#FDFBF7] border border-[#EAE2D6] hover:border-[#9B6B43] hover:bg-[#F7F3EC] transition-colors flex items-center justify-center gap-2.5 text-xs font-semibold text-[#4A2E1B] cursor-pointer disabled:opacity-60"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#EA4335"
+                        d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
+                      />
+                      <path
+                        fill="#4285F4"
+                        d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z"
+                      />
+                    </svg>
+                    {googleLoading ? 'Memproses...' : 'Masuk dengan Google'}
+                  </button>
+                )}
+              </div>
 
               <p className="text-[11px] text-center text-[#9B6B43] leading-relaxed">
                 Dengan melanjutkan, Anda menyetujui{' '}

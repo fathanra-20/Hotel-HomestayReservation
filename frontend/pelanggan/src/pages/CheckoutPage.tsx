@@ -17,11 +17,15 @@ import {
   Star,
   MapPin,
   Info,
+  TicketPercent,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
+import { Modal } from '../components/Modal';
 import { ROOM_TYPES } from '../data/rooms';
 import { useAuth } from '../context/AuthContext';
 import { useBookings } from '../context/BookingContext';
@@ -32,6 +36,8 @@ import {
   calculateTaxAndService,
 } from '../utils/format';
 import type { BookingRecord } from '../data/bookings';
+import type { Voucher } from '../types';
+import { checkRoomTypeAvailabilityForRoomNumber, listVouchers } from '../services/hotelService';
 
 type PaymentMethodKey = 'va' | 'qris' | 'card' | 'receptionist';
 type BankKey = 'BCA' | 'MANDIRI' | 'BNI' | 'BRI';
@@ -42,6 +48,47 @@ const PREFERENCE_OPTIONS = [
   'Aromaterapi Lilin Lavender & Cendana',
   'Dekorasi Honeymoon / Anniversary',
 ];
+
+function getVoucherReason(voucher: Voucher, subtotal: number): string | null {
+  if (!voucher.is_active) return 'Voucher sedang tidak aktif.';
+  const now = Date.now();
+  if (voucher.starts_at && new Date(voucher.starts_at).getTime() > now) {
+    return 'Voucher belum dapat digunakan.';
+  }
+  if (voucher.expires_at && new Date(voucher.expires_at).getTime() < now) {
+    return 'Voucher sudah kedaluwarsa.';
+  }
+  if (voucher.remaining_quota !== null && voucher.remaining_quota !== undefined && voucher.remaining_quota <= 0) {
+    return 'Kuota voucher sudah habis.';
+  }
+  if (voucher.quota !== null && voucher.quota !== undefined && voucher.used_count >= voucher.quota) {
+    return 'Kuota voucher sudah habis.';
+  }
+  if (subtotal < voucher.min_transaction) {
+    return `Minimal transaksi ${formatRupiah(voucher.min_transaction)}`;
+  }
+  return null;
+}
+
+function voucherDiscount(voucher: Voucher | null, subtotal: number): number {
+  if (!voucher) return 0;
+  if (voucher.discount_type === 'percent') {
+    const raw = Math.round((subtotal * voucher.discount_value) / 100);
+    return Math.min(raw, subtotal, voucher.max_discount ?? raw);
+  }
+  return Math.min(voucher.discount_value, subtotal);
+}
+
+function formatVoucherValidUntil(value?: string | null): string {
+  if (!value) return 'Tanpa batas waktu';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
+}
 
 export const CheckoutPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -97,9 +144,12 @@ export const CheckoutPage: React.FC = () => {
   const [selectedBank, setSelectedBank] = useState<BankKey>('BCA');
 
   // Voucher state
-  const [voucherInput, setVoucherInput] = useState('RISESANCTUARY');
-  const [appliedVoucher, setAppliedVoucher] = useState<string | null>('RISESANCTUARY');
+  const [vouchers, setVouchers] = useState<Voucher[]>([]);
+  const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
   const [voucherMessage, setVoucherMessage] = useState('');
+  const [voucherModalOpen, setVoucherModalOpen] = useState(false);
+  const [expandedTermsCode, setExpandedTermsCode] = useState<string | null>(null);
+  const [availabilityWarning, setAvailabilityWarning] = useState('');
 
   // Terms & created booking
   const [agreedTerms, setAgreedTerms] = useState(true);
@@ -113,26 +163,68 @@ export const CheckoutPage: React.FC = () => {
   };
 
   const subtotal = room.price * nights;
-  const discountAmount = useMemo(() => {
-    if (appliedVoucher === 'RISESANCTUARY') return 350000;
-    if (appliedVoucher === 'RISELUXURY') return Math.round(subtotal * 0.25);
-    return 0;
-  }, [appliedVoucher, subtotal]);
+  const discountAmount = useMemo(
+    () => voucherDiscount(appliedVoucher, subtotal),
+    [appliedVoucher, subtotal],
+  );
 
   const taxAndService = calculateTaxAndService(subtotal, 0.11);
   const totalPayment = Math.max(0, subtotal - discountAmount + taxAndService);
 
-  const handleApplyVoucher = () => {
-    const code = voucherInput.trim().toUpperCase();
-    if (code === 'RISESANCTUARY' || code === 'RISELUXURY') {
-      setAppliedVoucher(code);
-      setVoucherMessage('');
-    } else if (!code) {
-      setAppliedVoucher(null);
-      setVoucherMessage('');
-    } else {
-      setVoucherMessage('Kode voucher tidak ditemukan. Coba RISESANCTUARY atau RISELUXURY.');
+  useEffect(() => {
+    let active = true;
+    listVouchers(subtotal)
+      .then((items) => {
+        if (active) setVouchers(items);
+      })
+      .catch(() => {
+        if (active) setVouchers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [subtotal]);
+
+  useEffect(() => {
+    let active = true;
+    checkRoomTypeAvailabilityForRoomNumber(
+      selectedUnit?.room_number || '',
+      checkIn,
+      checkOut,
+      guests,
+    )
+      .then((availability) => {
+        if (!active) return;
+        if (availability && availability.remaining < 1) {
+          setAvailabilityWarning(
+            `Kamar tipe ${availability.name} tidak tersedia pada tanggal yang dipilih. Silakan pilih tanggal atau tipe kamar lain.`,
+          );
+        } else {
+          setAvailabilityWarning('');
+        }
+      })
+      .catch(() => {
+        if (active) setAvailabilityWarning('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedUnit?.room_number, checkIn, checkOut, guests]);
+
+  const handleSelectVoucher = (voucher: Voucher) => {
+    const reason = getVoucherReason(voucher, subtotal);
+    if (reason) {
+      setVoucherMessage(reason);
+      return;
     }
+    setAppliedVoucher(voucher);
+    setVoucherMessage('');
+    setVoucherModalOpen(false);
+  };
+
+  const handleCancelVoucher = () => {
+    setAppliedVoucher(null);
+    setVoucherMessage('');
   };
 
   const resolvePaymentLabel = () => {
@@ -142,7 +234,7 @@ export const CheckoutPage: React.FC = () => {
     return 'Bayar di Resepsionis';
   };
 
-  const handleConfirmBooking = (e: React.FormEvent) => {
+  const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
@@ -203,7 +295,7 @@ export const CheckoutPage: React.FC = () => {
       guest_email: guestEmail.trim(),
       guest_phone: `+62 ${guestPhone.trim()}`,
       preferences,
-      voucher_code: appliedVoucher || undefined,
+      voucher_code: appliedVoucher?.code || undefined,
       discount_amount: discountAmount || undefined,
       status_logs: [
         {
@@ -217,10 +309,14 @@ export const CheckoutPage: React.FC = () => {
       ],
     };
 
-    addBooking(newRecord);
-    setConfirmedRecord(newRecord);
-    setStep(3);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const savedRecord = await addBooking(newRecord);
+      setConfirmedRecord(savedRecord);
+      setStep(3);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal menyimpan reservasi. Silakan coba lagi.');
+    }
   };
 
   return (
@@ -712,16 +808,27 @@ export const CheckoutPage: React.FC = () => {
                   Kode Privilese &amp; Voucher Suaka
                 </h2>
 
-                <div className="flex gap-2.5">
+                <div className="flex flex-col sm:flex-row gap-2.5">
                   <input
                     type="text"
-                    value={voucherInput}
-                    onChange={(e) => setVoucherInput(e.target.value)}
-                    placeholder="Masukkan kode (misal RISESANCTUARY)"
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-[#F7F3EC]/70 border border-[#EAE2D6] text-xs sm:text-sm font-mono uppercase text-[#4A2E1B] focus:outline-none focus:border-[#9B6B43]"
+                    readOnly
+                    value={appliedVoucher?.code || ''}
+                    onClick={() => setVoucherModalOpen(true)}
+                    placeholder="Masukkan voucher"
+                    aria-label="Voucher terpilih"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-[#F7F3EC]/70 border border-[#EAE2D6] text-xs sm:text-sm font-mono uppercase text-[#4A2E1B] placeholder:text-[#9B6B43]/60 focus:outline-none focus:border-[#9B6B43] cursor-pointer"
                   />
-                  <Button type="button" variant="outline" size="md" onClick={handleApplyVoucher}>
-                    TERAPKAN
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="md"
+                    onClick={() => {
+                      setVoucherMessage('');
+                      setVoucherModalOpen(true);
+                    }}
+                  >
+                    <TicketPercent className="w-4 h-4" />
+                    Pilih Voucher
                   </Button>
                 </div>
 
@@ -729,26 +836,36 @@ export const CheckoutPage: React.FC = () => {
 
                 {appliedVoucher && (
                   <div className="p-3.5 rounded-xl bg-[#F5EFE6] border border-[#EAE2D6] flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <CheckCircle2 className="w-4 h-4 text-[#C5A059] shrink-0" />
-                      <div>
-                        <p className="text-xs font-bold text-[#4A2E1B]">
-                          Voucher Eksklusif Aktif: {appliedVoucher}
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#4A2E1B] truncate">
+                          {appliedVoucher.name} ({appliedVoucher.code})
                         </p>
                         <p className="text-[11px] text-[#7A5E4B]">
-                          Potongan Privilese Member Suaka -{formatRupiah(discountAmount)}
+                          Potongan privilese -{formatRupiah(discountAmount)}
                         </p>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold tracking-wider uppercase text-[#9B6B43]">
-                      TERAPIT
-                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCancelVoucher}
+                      className="text-[10px] font-bold tracking-wider uppercase text-[#9B6B43] hover:text-[#4A2E1B] cursor-pointer shrink-0"
+                    >
+                      Batalkan
+                    </button>
                   </div>
                 )}
               </section>
 
               {/* Terms & Submit */}
               <div className="space-y-4">
+                {availabilityWarning && (
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE6] border border-[#C5A059] text-xs text-[#4A2E1B]">
+                    {availabilityWarning}
+                  </div>
+                )}
+
                 {errorMsg && (
                   <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
                     {errorMsg}
@@ -863,7 +980,7 @@ export const CheckoutPage: React.FC = () => {
                     </div>
                     {discountAmount > 0 && (
                       <div className="flex items-center justify-between text-emerald-700">
-                        <span>Diskon Voucher ({appliedVoucher})</span>
+                        <span>Diskon voucher{appliedVoucher ? ` (${appliedVoucher.code})` : ''}</span>
                         <span className="font-semibold">-{formatRupiah(discountAmount)}</span>
                       </div>
                     )}
@@ -907,6 +1024,106 @@ export const CheckoutPage: React.FC = () => {
           </form>
         )}
       </main>
+
+
+      <Modal
+        isOpen={voucherModalOpen}
+        onClose={() => setVoucherModalOpen(false)}
+        title="Pilih Voucher"
+        maxWidthClass="max-w-2xl"
+      >
+        <div className="space-y-3">
+          {vouchers.length === 0 ? (
+            <p className="text-xs text-[#7A5E4B]">Belum ada voucher yang tersedia saat ini.</p>
+          ) : (
+            vouchers.map((voucher) => {
+              const reason = getVoucherReason(voucher, subtotal);
+              const ineligible = Boolean(reason);
+              const isApplied = appliedVoucher?.voucher_id === voucher.voucher_id;
+              const termsOpen = expandedTermsCode === voucher.code;
+              const discountLabel =
+                voucher.discount_type === 'percent'
+                  ? `${voucher.discount_value}%`
+                  : formatRupiah(voucher.discount_value);
+
+              return (
+                <div
+                  key={voucher.voucher_id}
+                  className={`relative overflow-hidden rounded-2xl border border-[#EAE2D6] bg-white shadow-sm transition-opacity ${
+                    ineligible ? 'opacity-55' : ''
+                  }`}
+                >
+                  <div className="flex">
+                    <div className="w-24 sm:w-32 shrink-0 bg-[#4A2E1B] text-[#FDFBF7] p-3 sm:p-4 flex flex-col items-center justify-center text-center">
+                      <span className="text-[9px] font-bold tracking-widest uppercase text-[#C5A059]">
+                        Diskon
+                      </span>
+                      <strong className="font-serif text-lg sm:text-2xl leading-tight mt-1">
+                        {discountLabel}
+                      </strong>
+                      {voucher.discount_type === 'percent' && voucher.max_discount ? (
+                        <span className="text-[9px] text-[#EFE8DC]/80 mt-1 leading-tight">
+                          Maks. {formatRupiah(voucher.max_discount)}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="relative flex-1 min-w-0 p-3 sm:p-4 border-l border-dashed border-[#D8CCBC]">
+                      <span className="absolute -left-2 -top-2 w-4 h-4 rounded-full bg-[#FDFBF7] border border-[#EAE2D6]" />
+                      <span className="absolute -left-2 -bottom-2 w-4 h-4 rounded-full bg-[#FDFBF7] border border-[#EAE2D6]" />
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-[#4A2E1B]">{voucher.name}</p>
+                          <p className="text-[10px] font-mono text-[#9B6B43] mt-0.5">{voucher.code}</p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={ineligible}
+                          onClick={() => handleSelectVoucher(voucher)}
+                          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition-colors ${
+                            ineligible
+                              ? 'bg-[#EAE2D6] text-[#9B6B43] cursor-not-allowed'
+                              : isApplied
+                                ? 'bg-[#C5A059] text-[#4A2E1B] cursor-pointer'
+                                : 'bg-[#4A2E1B] text-[#FDFBF7] hover:bg-[#5C3B24] cursor-pointer'
+                          }`}
+                        >
+                          {isApplied ? 'Dipakai' : 'Pakai'}
+                        </button>
+                      </div>
+                      <div className="mt-2 space-y-1 text-[10px] sm:text-[11px] text-[#7A5E4B]">
+                        <p>Min. transaksi {formatRupiah(voucher.min_transaction)}</p>
+                        <p>Berlaku hingga {formatVoucherValidUntil(voucher.expires_at)}</p>
+                        {ineligible && reason && (
+                          <p className="font-semibold text-[#4A2E1B]">{reason}</p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedTermsCode(termsOpen ? null : voucher.code)
+                        }
+                        className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[#9B6B43] hover:text-[#4A2E1B] cursor-pointer"
+                      >
+                        Syarat &amp; Ketentuan
+                        {termsOpen ? (
+                          <ChevronUp className="w-3 h-3" />
+                        ) : (
+                          <ChevronDown className="w-3 h-3" />
+                        )}
+                      </button>
+                      {termsOpen && (
+                        <p className="mt-1.5 text-[10px] leading-relaxed text-[#7A5E4B] whitespace-pre-line">
+                          {voucher.terms || voucher.description || 'Syarat dan ketentuan berlaku.'}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </Modal>
 
       <Footer />
     </div>
