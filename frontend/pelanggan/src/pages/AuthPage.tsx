@@ -5,19 +5,36 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { Button } from '../components/Button';
 import { useAuth } from '../context/AuthContext';
+import { forgotPasswordRequest, resetPasswordRequest } from '../services/hotelService';
+
+type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 
 export const AuthPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'register' ? 'register' : 'login';
-  const [mode, setMode] = useState<'login' | 'register'>(initialTab);
+  const resolveInitialMode = (): AuthMode => {
+    const tab = searchParams.get('tab');
+    if (tab === 'register') return 'register';
+    if (tab === 'forgot-password') return 'forgot';
+    if (tab === 'reset-password') return 'reset';
+    return 'login';
+  };
+  const [mode, setMode] = useState<AuthMode>(resolveInitialMode);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => searchParams.get('email') || '');
   const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
+  const [resetToken, setResetToken] = useState(() => searchParams.get('token') || '');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState(() =>
+    searchParams.get('verified') === '1'
+      ? 'Email Anda berhasil diverifikasi. Silakan masuk ke akun Anda.'
+      : '',
+  );
+  const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleReady, setGoogleReady] = useState(false);
   const googleButtonRef = useRef<HTMLDivElement | null>(null);
@@ -27,13 +44,73 @@ export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    setMode(searchParams.get('tab') === 'register' ? 'register' : 'login');
+    const tab = searchParams.get('tab');
+    if (tab === 'register') setMode('register');
+    else if (tab === 'forgot-password') setMode('forgot');
+    else if (tab === 'reset-password') setMode('reset');
+    else setMode('login');
+
+    const paramEmail = searchParams.get('email');
+    const paramToken = searchParams.get('token');
+    if (paramEmail) setEmail(paramEmail);
+    if (paramToken) setResetToken(paramToken);
+    if (searchParams.get('verified') === '1') {
+      setNotice('Email Anda berhasil diverifikasi. Silakan masuk ke akun Anda.');
+    }
     setError('');
   }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
+    setNotice('');
+
+    if (mode === 'forgot') {
+      if (!email.trim()) {
+        setError('Mohon masukkan alamat email akun Anda.');
+        return;
+      }
+      setSubmitting(true);
+      try {
+        const message = await forgotPasswordRequest(email.trim());
+        setNotice(message);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Gagal mengirim tautan reset kata sandi.');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    if (mode === 'reset') {
+      if (!email.trim() || !resetToken.trim() || !password.trim()) {
+        setError('Mohon lengkapi email, token reset, dan kata sandi baru.');
+        return;
+      }
+      if (password !== passwordConfirmation) {
+        setError('Konfirmasi kata sandi tidak cocok.');
+        return;
+      }
+      setSubmitting(true);
+      try {
+        const message = await resetPasswordRequest({
+          email: email.trim(),
+          token: resetToken.trim(),
+          password,
+          password_confirmation: passwordConfirmation,
+        });
+        setPassword('');
+        setPasswordConfirmation('');
+        setMode('login');
+        setNotice(message);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Gagal mengatur ulang kata sandi.');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
 
     if (!email.trim() || !password.trim()) {
       setError('Mohon lengkapi alamat email dan kata sandi Anda.');
@@ -44,6 +121,7 @@ export const AuthPage: React.FC = () => {
       return;
     }
 
+    setSubmitting(true);
     try {
       if (mode === 'register') {
         await register({
@@ -58,6 +136,8 @@ export const AuthPage: React.FC = () => {
       navigate('/rooms');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Terjadi kesalahan. Silakan coba lagi.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -193,7 +273,13 @@ export const AuthPage: React.FC = () => {
                   RISE HOTEL &amp; SANCTUARY
                 </p>
                 <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#4A2E1B] mt-1">
-                  {mode === 'login' ? 'Hai, selamat datang kembali!' : 'Buat akun Rise Sanctuary'}
+                  {mode === 'login'
+                    ? 'Hai, selamat datang kembali!'
+                    : mode === 'register'
+                      ? 'Buat akun Rise Sanctuary'
+                      : mode === 'forgot'
+                        ? 'Lupa Kata Sandi'
+                        : 'Atur Ulang Kata Sandi'}
                 </h2>
               </div>
 
@@ -204,9 +290,10 @@ export const AuthPage: React.FC = () => {
                   onClick={() => {
                     setMode('login');
                     setError('');
+                    setNotice('');
                   }}
                   className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    mode === 'login'
+                    mode === 'login' || mode === 'forgot' || mode === 'reset'
                       ? 'bg-white text-[#4A2E1B] shadow-sm'
                       : 'text-[#7A5E4B] hover:text-[#4A2E1B]'
                   }`}
@@ -218,6 +305,7 @@ export const AuthPage: React.FC = () => {
                   onClick={() => {
                     setMode('register');
                     setError('');
+                    setNotice('');
                   }}
                   className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     mode === 'register'
@@ -229,8 +317,14 @@ export const AuthPage: React.FC = () => {
                 </button>
               </div>
 
+              {notice && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800" role="status">
+                  {notice}
+                </div>
+              )}
+
               {error && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700" role="alert">
                   {error}
                 </div>
               )}
@@ -288,29 +382,49 @@ export const AuthPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-bold tracking-wider uppercase text-[#4A2E1B] mb-1.5">
-                    Kata Sandi
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-[#9B6B43] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder="Masukkan kata sandi Anda"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#F7F3EC]/70 border border-[#EAE2D6] text-xs sm:text-sm text-[#4A2E1B] placeholder:text-[#9B6B43]/60 focus:outline-none focus:border-[#9B6B43]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9B6B43] hover:text-[#4A2E1B] cursor-pointer"
-                      aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                {mode !== 'forgot' && (
+                  <div>
+                    <label className="block text-[10px] font-bold tracking-wider uppercase text-[#4A2E1B] mb-1.5">
+                      {mode === 'reset' ? 'Kata Sandi Baru' : 'Kata Sandi'}
+                    </label>
+                    <div className="relative">
+                      <Lock className="w-4 h-4 text-[#9B6B43] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder={mode === 'reset' ? 'Masukkan kata sandi baru (min. 6 karakter)' : 'Masukkan kata sandi Anda'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#F7F3EC]/70 border border-[#EAE2D6] text-xs sm:text-sm text-[#4A2E1B] placeholder:text-[#9B6B43]/60 focus:outline-none focus:border-[#9B6B43]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9B6B43] hover:text-[#4A2E1B] cursor-pointer"
+                        aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {mode === 'reset' && (
+                  <div>
+                    <label className="block text-[10px] font-bold tracking-wider uppercase text-[#4A2E1B] mb-1.5">
+                      Konfirmasi Kata Sandi Baru
+                    </label>
+                    <div className="relative">
+                      <Lock className="w-4 h-4 text-[#9B6B43] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="Ulangi kata sandi baru"
+                        value={passwordConfirmation}
+                        onChange={(e) => setPasswordConfirmation(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F3EC]/70 border border-[#EAE2D6] text-xs sm:text-sm text-[#4A2E1B] placeholder:text-[#9B6B43]/60 focus:outline-none focus:border-[#9B6B43]"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {mode === 'login' && (
                   <div className="flex items-center justify-between text-xs">
@@ -325,6 +439,11 @@ export const AuthPage: React.FC = () => {
                     </label>
                     <button
                       type="button"
+                      onClick={() => {
+                        setMode('forgot');
+                        setError('');
+                        setNotice('');
+                      }}
                       className="font-semibold text-[#9B6B43] hover:text-[#4A2E1B] cursor-pointer"
                     >
                       Lupa kata sandi?
@@ -332,8 +451,31 @@ export const AuthPage: React.FC = () => {
                   </div>
                 )}
 
-                <Button type="submit" variant="primary" size="lg" fullWidth className="mt-2">
-                  {mode === 'login' ? 'Masuk ke Akun' : 'Daftar Sekarang'}
+                {(mode === 'forgot' || mode === 'reset') && (
+                  <div className="flex justify-end text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('login');
+                        setError('');
+                      }}
+                      className="font-semibold text-[#9B6B43] hover:text-[#4A2E1B] cursor-pointer"
+                    >
+                      Kembali ke halaman masuk
+                    </button>
+                  </div>
+                )}
+
+                <Button type="submit" variant="primary" size="lg" fullWidth className="mt-2" disabled={submitting}>
+                  {submitting
+                    ? 'Memproses...'
+                    : mode === 'login'
+                      ? 'Masuk ke Akun'
+                      : mode === 'register'
+                        ? 'Daftar Sekarang'
+                        : mode === 'forgot'
+                          ? 'Kirim Tautan Reset'
+                          : 'Simpan Kata Sandi Baru'}
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </form>

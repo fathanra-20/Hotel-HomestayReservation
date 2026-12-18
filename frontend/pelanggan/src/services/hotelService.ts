@@ -383,3 +383,31 @@ export async function payReservationRequest(reservationId: number, method = 'tra
 export async function cancelReservationRequest(reservationId: number): Promise<void> {
   await apiRequest(`/reservations/${toNumericId(reservationId)}/cancel`, { method: 'PATCH' });
 }
+
+export async function forgotPasswordRequest(email: string): Promise<string> {
+  const response = await apiRequest<{ message: string }>('/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+  });
+  return response.message;
+}
+
+export async function resetPasswordRequest(payload: {
+  email: string;
+  token: string;
+  password: string;
+  password_confirmation: string;
+}): Promise<string> {
+  const response = await apiRequest<{ message: string }>('/auth/reset-password', {
+    method: 'POST',
+    body: payload,
+  });
+  return response.message;
+}
+
+export async function resendVerificationEmailRequest(): Promise<string> {
+  const response = await apiRequest<{ message: string }>('/auth/email/resend', {
+    method: 'POST',
+  });
+  return response.message;
+}

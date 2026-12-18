@@ -4,6 +4,9 @@
 !.env.example
 !.env.*.example
 
+# Docker Compose auto-loads this development override; do not track it.
+compose.override.yaml
+
 # Dependencies
 node_modules/
 vendor/

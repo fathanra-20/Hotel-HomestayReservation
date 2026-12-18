@@ -3,11 +3,16 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\AuthEmail;
 use App\Models\User;
 use Google\Client as GoogleClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Throwable;
 
 class AuthController extends Controller
@@ -21,14 +26,17 @@ class AuthController extends Controller
             'phone' => ['nullable', 'string', 'max:20'],
         ]);
 
+        $email = strtolower(trim($data['email']));
+
         $user = User::create([
             'name' => $data['name'],
-            'email' => $data['email'],
+            'email' => $email,
             'password' => $data['password'],
             'role' => 'pelanggan',
             'phone' => $data['phone'] ?? null,
         ]);
 
+        $verificationSent = $this->sendVerificationEmail($user);
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -36,6 +44,7 @@ class AuthController extends Controller
             'user' => $user,
             'token' => $token,
             'token_type' => 'Bearer',
+            'email_verification_sent' => $verificationSent,
         ], 201);
     }
 
@@ -46,7 +55,8 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('email', $data['email'])->first();
+        $email = strtolower(trim($data['email']));
+        $user = User::where('email', $email)->first();
 
         if (! $user || ! $user->password) {
             return response()->json(['message' => 'Email atau kata sandi salah.'], 401);
@@ -162,5 +172,133 @@ class AuthController extends Controller
     public function me(Request $request)
     {
         return response()->json(['user' => $request->user()]);
+    }
+
+    public function forgotPassword(Request $request)
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $email = strtolower(trim($data['email']));
+        $user = User::where('email', $email)->first();
+
+        if ($user) {
+            try {
+                $token = Password::broker()->createToken($user);
+                $frontendUrl = rtrim((string) config('app.frontend_url', config('app.url')), '/');
+                $resetUrl = $frontendUrl.'/auth?tab=reset-password&token='.urlencode($token).'&email='.urlencode($user->email);
+
+                Mail::to($user->email)->send(new AuthEmail($user, 'reset', $resetUrl));
+            } catch (Throwable $exception) {
+                Log::warning('Gagal mengirim email reset kata sandi.', [
+                    'user_id' => $user->user_id,
+                    'exception' => $exception::class,
+                ]);
+            }
+        }
+
+        return response()->json([
+            'message' => 'Jika email terdaftar, tautan reset kata sandi telah dikirim.',
+        ]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'token' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        $status = Password::broker()->reset(
+            [
+                'email' => strtolower(trim($data['email'])),
+                'token' => $data['token'],
+                'password' => $data['password'],
+                'password_confirmation' => $data['password'],
+            ],
+            function (User $user, string $password) {
+                $user->password = $password;
+                $user->save();
+                $user->tokens()->delete();
+            },
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            return response()->json([
+                'message' => 'Tautan reset kata sandi tidak valid atau telah kedaluwarsa.',
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'Kata sandi berhasil diperbarui. Silakan masuk kembali.',
+        ]);
+    }
+
+    public function verifyEmail(Request $request, int $id, string $hash)
+    {
+        $user = User::findOrFail($id);
+
+        if (! hash_equals(sha1($user->getEmailForVerification()), (string) $hash)) {
+            return response()->json(['message' => 'Tautan verifikasi email tidak valid.'], 403);
+        }
+
+        if (Schema::hasColumn('users', 'email_verified_at') && ! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Email berhasil diverifikasi.']);
+        }
+
+        $frontendUrl = rtrim((string) config('app.frontend_url', config('app.url')), '/');
+
+        return redirect()->away($frontendUrl.'/auth?verified=1');
+    }
+
+    public function resendVerification(Request $request)
+    {
+        $user = $request->user();
+        if (! $user) {
+            return response()->json(['message' => 'Sesi tidak valid.'], 401);
+        }
+
+        if (Schema::hasColumn('users', 'email_verified_at') && $user->hasVerifiedEmail()) {
+            return response()->json(['message' => 'Email sudah terverifikasi.']);
+        }
+
+        if (! $this->sendVerificationEmail($user)) {
+            return response()->json([
+                'message' => 'Gagal mengirim email verifikasi. Periksa konfigurasi SMTP.',
+            ], 503);
+        }
+
+        return response()->json(['message' => 'Email verifikasi telah dikirim.']);
+    }
+
+    private function sendVerificationEmail(User $user): bool
+    {
+        try {
+            $verifyUrl = URL::temporarySignedRoute(
+                'verification.verify',
+                now()->addMinutes(60),
+                [
+                    'id' => $user->user_id,
+                    'hash' => sha1($user->getEmailForVerification()),
+                ],
+            );
+
+            Mail::to($user->email)->send(new AuthEmail($user, 'verify', $verifyUrl));
+
+            return true;
+        } catch (Throwable $exception) {
+            Log::warning('Gagal mengirim email verifikasi akun.', [
+                'user_id' => $user->user_id,
+                'exception' => $exception::class,
+            ]);
+
+            return false;
+        }
     }
 }
